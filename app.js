@@ -100,6 +100,8 @@
     $("#qprompt").textContent = q.prompt;
     $("#hintBox").textContent = q.hint; $("#hintBox").classList.remove("open");
     $("#keyBox").textContent = q.key; $("#keyBox").classList.remove("open");
+    $("#answerText").textContent = q.key; $("#answerPanel").classList.remove("open"); $("#showBtn").style.display = "";
+    document.querySelectorAll(".self").forEach(b => b.classList.remove("picked"));
     $("#notes").value = "";
     $("#fbCard").style.display = "none"; $("#feedback").innerHTML = ""; $("#chat").innerHTML = "";
     $("#gradeStatus").textContent = "";
@@ -338,6 +340,24 @@ Respond with ONLY a JSON object (no markdown fences) with this shape:
     return JSON.parse(text.slice(a, b + 1));
   }
 
+  $("#showBtn").onclick = () => {
+    $("#answerPanel").classList.add("open"); $("#showBtn").style.display = "none";
+    $("#answerPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  function recordScore(q, score, verdict) {
+    (results[q.id] ||= []).push({ score, verdict, ts: Date.now() });
+    store.set(LS.results, results);
+    const best = Math.max(...results[q.id].map(x => x.score));
+    $("#progressPill").textContent = `${idx + 1}/${order.length} · best ${best}/10`;
+    const allDone = order.length && order.every(id => results[id] && results[id].length);
+    $("#doneBanner").classList.toggle("open", !!allDone);
+  }
+  document.querySelectorAll(".self").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".self").forEach(x => x.classList.toggle("picked", x === b));
+    const s = +b.dataset.self; recordScore(current(), s, s >= 10 ? "correct" : s >= 6 ? "partially correct" : "incorrect");
+    toast(s >= 10 ? "Marked correct" : s >= 6 ? "Marked partly" : "Marked missed — it'll show as redo in Progress");
+  });
+
   $("#gradeBtn").onclick = async () => {
     const q = current();
     const png = exportPNG();
@@ -360,11 +380,8 @@ Respond with ONLY a JSON object (no markdown fences) with this shape:
       const r = parseJSON(text);
       conversation.push({ role: "assistant", content: text });
       renderFeedback(r);
-      (results[q.id] ||= []).push({ score: r.score, verdict: r.verdict, ts: Date.now() });
-      store.set(LS.results, results);
+      recordScore(q, r.score, r.verdict);
       $("#gradeStatus").textContent = "";
-      const best = Math.max(...results[q.id].map(x => x.score));
-      $("#progressPill").textContent = `${idx + 1}/${order.length} · best ${best}/10`;
     } catch (err) {
       $("#gradeStatus").textContent = "";
       $("#feedback").innerHTML = `<div style="color:var(--bad)">Error: ${escapeHTML(err.message)}</div>`;
@@ -513,5 +530,5 @@ SMILES rules: valid, parseable, aromatic rings as c1ccccc1, nitro as [N+](=O)[O-
   applyInputMode();
   sizeCanvas();
   showQuestion();
-  if (!store.get(LS.key, "")) setTimeout(() => { toast("Add your API key in Settings to enable grading"); }, 800);
+  setTimeout(() => { if (!haveSample() && !store.get(LS.key, "")) toast("Add an API key in Settings to enable Claude checking"); }, 4000);
 })();

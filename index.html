@@ -87,6 +87,11 @@
   #keyBox { background:var(--bg); border-left:3px solid var(--accent); }
   .banner { display:none; margin-top:12px; padding:12px; border-radius:10px; background:var(--accent-soft); font-size:14px; flex-direction:column; gap:10px; }
   .banner.open { display:flex; }
+  .answer { display:none; margin-top:12px; padding:12px; border-radius:10px; background:var(--bg); font-size:14px; }
+  .answer.open { display:block; }
+  .selfrow { display:flex; gap:8px; }
+  .selfrow .btn { flex:1; padding:8px 4px; }
+  .selfrow .btn.picked { background:var(--ink); color:var(--panel); border-color:var(--ink); }
   .genrow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--line); }
 
   textarea, input[type=text], input[type=password], select { font:inherit; width:100%; border:1px solid var(--line-strong); border-radius:9px; padding:9px 11px; background:var(--panel); color:var(--ink); }
@@ -191,8 +196,20 @@
 
     <div class="card">
       <textarea id="notes" placeholder="Optional notes — anything easier to type than draw (“meso”, “E1cB”, reagents)…"></textarea>
-      <button class="btn primary" id="gradeBtn" style="margin-top:10px">Grade my drawing</button>
-      <div id="gradeStatus" class="hint" style="margin-top:8px;text-align:center"></div>
+      <button class="btn primary" id="showBtn" style="margin-top:10px">Grade — show the answer</button>
+      <div id="answerPanel" class="answer">
+        <div class="overline" style="margin-bottom:6px">Answer</div>
+        <div id="answerText"></div>
+        <div class="overline" style="margin:12px 0 6px">How did you do?</div>
+        <div class="selfrow">
+          <button class="btn self" data-self="10">Got it</button>
+          <button class="btn self" data-self="6">Partly</button>
+          <button class="btn self" data-self="2">Missed it</button>
+        </div>
+        <button class="btn primary" id="gradeBtn" style="margin-top:12px">Check my work with Claude</button>
+        <div class="hint" style="margin-top:6px;text-align:center">Uses your Claude usage — only when you tap it.</div>
+        <div id="gradeStatus" class="hint" style="margin-top:8px;text-align:center"></div>
+      </div>
     </div>
 
     <div class="card" id="fbCard" style="display:none">
