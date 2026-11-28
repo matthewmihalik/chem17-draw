@@ -6,6 +6,7 @@ window.QUESTIONS = [
   // ───────────── L23: Addition to alkenes I ─────────────
   {
     id: "L23-01", lecture: 23, topic: "Alkene addition I", type: "product",
+    scheme: {"left": ["CC(C)=CC"], "over": "HBr", "under": "(no peroxides)", "right": "?"},
     prompt: "Draw the major product when 2-methyl-2-butene is treated with HBr (no peroxides).",
     hint: "Markovnikov: H adds to the carbon that gives the more stable carbocation.",
     key: "2-bromo-2-methylbutane (Br on the tertiary carbon). Protonation gives the tertiary carbocation, which bromide then attacks.",
@@ -13,6 +14,7 @@ window.QUESTIONS = [
   },
   {
     id: "L23-02", lecture: 23, topic: "Alkene addition I", type: "mechanism",
+    scheme: {"left": ["CC1=CCCCC1"], "over": "H2O", "under": "cat. H2SO4", "right": "?", "ask": "mechanism + product"},
     prompt: "Draw the complete curved-arrow mechanism for the acid-catalyzed hydration of 1-methylcyclohexene (H2O, catalytic H2SO4), including all intermediates and the final product.",
     hint: "Three steps: protonate the alkene, water attacks the carbocation, deprotonate the oxonium ion.",
     key: "Step 1: alkene π bond attacks H3O+ (or H2SO4), forming the tertiary carbocation at the methyl-bearing carbon. Step 2: water lone pair attacks the carbocation to give an oxonium ion (ROH2+). Step 3: another water deprotonates the oxonium ion, regenerating H3O+. Product: 1-methylcyclohexanol.",
@@ -20,6 +22,7 @@ window.QUESTIONS = [
   },
   {
     id: "L23-03", lecture: 23, topic: "Alkene addition I", type: "product",
+    scheme: {"left": ["C=CC(C)(C)C"], "over": "HCl", "right": "?"},
     prompt: "Draw the major product of 3,3-dimethyl-1-butene + HCl. Show the key intermediate(s) that lead to it.",
     hint: "The initial secondary carbocation is next to a quaternary carbon. What shift makes it tertiary?",
     key: "Protonation gives a secondary carbocation at C2, adjacent to the quaternary C3. A 1,2-methyl shift gives the tertiary carbocation at C3; chloride attacks to give 2-chloro-2,3-dimethylbutane as the major product.",
@@ -27,6 +30,7 @@ window.QUESTIONS = [
   },
   {
     id: "L23-04", lecture: 23, topic: "Alkene addition I", type: "product",
+    scheme: {"left": ["CC1=CCCCC1"], "over": "1) Hg(OAc)2, H2O", "under": "2) NaBH4", "right": "?"},
     prompt: "Draw the major product of 1-methylcyclohexene treated with (1) Hg(OAc)2, H2O, then (2) NaBH4.",
     hint: "Oxymercuration gives Markovnikov hydration WITHOUT carbocation rearrangement.",
     key: "1-methylcyclohexanol (OH on the tertiary carbon bearing the methyl group). Oxymercuration–demercuration gives the Markovnikov alcohol.",
@@ -34,6 +38,7 @@ window.QUESTIONS = [
   },
   {
     id: "L23-05", lecture: 23, topic: "Alkene addition I", type: "product",
+    scheme: {"left": ["CC1=CCCCC1"], "over": "1) BH3·THF", "under": "2) H2O2, NaOH", "right": "?"},
     prompt: "Draw the major product (with stereochemistry) of 1-methylcyclohexene treated with (1) BH3·THF, then (2) H2O2, NaOH.",
     hint: "Anti-Markovnikov, syn addition of H and OH. Where does that put OH relative to the methyl?",
     key: "trans-2-methylcyclohexan-1-ol (racemic). OH goes on the less substituted carbon; H and OH add syn, so the new H and OH are cis to each other, which makes OH trans to the methyl group.",
@@ -41,6 +46,7 @@ window.QUESTIONS = [
   },
   {
     id: "L23-06", lecture: 23, topic: "Alkene addition I", type: "concept",
+    scheme: {"left": ["C=C(C)CC"], "over": "1) BH3·THF", "under": "2) H2O2, NaOH", "right": "?"},
     prompt: "Draw the transition state / explain with a drawing why hydroboration of 2-methyl-1-butene puts boron on the terminal CH2 carbon. Then draw the final alcohol after H2O2/NaOH.",
     hint: "Boron is the electrophile; think about both sterics and the partial positive charge in the concerted 4-center TS.",
     key: "Concerted syn addition through a four-membered transition state: B–H adds across the C=C with B going to the less hindered terminal carbon; partial positive charge builds on the more substituted carbon, which is stabilized. Final product: 2-methylbutan-1-ol.",
@@ -50,6 +56,7 @@ window.QUESTIONS = [
   // ───────────── L24: Addition to alkenes II / epoxidation ─────────────
   {
     id: "L24-01", lecture: 24, topic: "Halogenation & halohydrins", type: "mechanism",
+    scheme: {"left": ["C1=CCCCC1"], "over": "Br2", "under": "CH2Cl2", "right": "?", "ask": "mechanism + product"},
     prompt: "Draw the mechanism for the reaction of cyclohexene with Br2 (in CH2Cl2) and the product with correct relative stereochemistry.",
     hint: "The intermediate is a bridged bromonium ion; the second bromide attacks from the opposite face.",
     key: "The alkene π bond attacks Br2 (arrow to Br, Br–Br bond breaks to expel Br–), forming a cyclic bromonium ion. Bromide attacks one carbon of the bromonium from the face opposite the bridge (SN2-like backside attack), opening the ring. Product: trans-1,2-dibromocyclohexane (racemic) — anti addition.",
@@ -57,6 +64,7 @@ window.QUESTIONS = [
   },
   {
     id: "L24-02", lecture: 24, topic: "Halogenation & halohydrins", type: "product",
+    scheme: {"left": ["CC1=CCCCC1"], "over": "Br2", "under": "H2O", "right": "?"},
     prompt: "Draw the major product (regio- and stereochemistry) of 1-methylcyclohexene with Br2 in H2O.",
     hint: "Water opens the bromonium ion at the carbon that can best support positive charge.",
     key: "trans-2-bromo-1-methylcyclohexan-1-ol: OH on the tertiary (methyl-bearing) carbon, Br on the adjacent secondary carbon, OH and Br anti (trans) to each other. Racemic.",
@@ -64,6 +72,7 @@ window.QUESTIONS = [
   },
   {
     id: "L24-03", lecture: 24, topic: "Halogenation & halohydrins", type: "product",
+    scheme: {"left": ["C/C=C\\C"], "over": "Br2", "under": "CH2Cl2", "right": "?", "extra": [["C/C=C/C", "trans-2-butene (compare)"]]},
     prompt: "Draw the product(s) of cis-2-butene + Br2, with stereochemistry. State whether the product is meso or a racemic mixture. (Optional: compare to trans-2-butene.)",
     hint: "Anti addition. Try drawing the product in a zigzag and check for an internal mirror plane.",
     key: "cis-2-butene + Br2 gives (2R,3R)- and (2S,3S)-2,3-dibromobutane as a racemic pair (chiral, not meso). trans-2-butene + Br2 gives the meso (2R,3S) diastereomer.",
@@ -71,6 +80,7 @@ window.QUESTIONS = [
   },
   {
     id: "L24-04", lecture: 24, topic: "Epoxidation", type: "mechanism",
+    scheme: {"left": ["C1=CCCCC1"], "over": "mCPBA", "under": "CH2Cl2", "right": "?", "extra": [["O=C(OO)c1cccc(Cl)c1", "mCPBA"]], "ask": "mechanism + products"},
     prompt: "Draw the mechanism of epoxidation of cyclohexene by mCPBA (meta-chloroperoxybenzoic acid). Show the key transition state and both products.",
     hint: "It's concerted — the 'butterfly' TS. Three or four arrows all at once.",
     key: "Concerted: the alkene π bond attacks the terminal (distal) oxygen of the peroxy acid; the O–O bond breaks with electrons going to form the C=O; the carbonyl oxygen's lone pair picks up the O–H proton; the O–H bond electrons form the second C–O bond of the epoxide. Products: cyclohexene oxide + meta-chlorobenzoic acid. Syn addition (both C–O bonds form on the same face).",
@@ -78,6 +88,7 @@ window.QUESTIONS = [
   },
   {
     id: "L24-05", lecture: 24, topic: "Epoxide opening", type: "mechanism",
+    scheme: {"left": ["CC12CCCCC1O2"], "over": "H3O+", "right": "?", "ask": "mechanism + product"},
     prompt: "1-methylcyclohexene oxide (1-methyl-7-oxabicyclo[4.1.0]heptane) is treated with aqueous acid (H3O+). Draw the mechanism and the product with stereochemistry.",
     hint: "Protonate the epoxide first. Which C–O bond is weaker / which carbon is more carbocation-like?",
     key: "Protonation of the epoxide oxygen; water attacks the more substituted (tertiary, methyl-bearing) carbon from the face opposite the epoxide (anti), because that carbon has more carbocation character in the SN1-like transition state. After deprotonation: trans-1-methylcyclohexane-1,2-diol (OH groups anti). Racemic.",
@@ -85,6 +96,7 @@ window.QUESTIONS = [
   },
   {
     id: "L24-06", lecture: 24, topic: "Epoxide opening", type: "product",
+    scheme: {"left": ["CC12CCCCC1O2"], "over": "NaOCH3", "under": "CH3OH", "right": "?"},
     prompt: "Draw the major product (with stereochemistry) when 1-methylcyclohexene oxide is treated with NaOCH3 in CH3OH.",
     hint: "Basic conditions: strong nucleophile does SN2 at the less hindered carbon.",
     key: "Methoxide attacks the less substituted secondary carbon via SN2 (backside), giving trans-2-methoxy-1-methylcyclohexan-1-ol: OCH3 on the CH carbon, OH on the methyl-bearing carbon, OCH3 and OH anti. Racemic.",
@@ -92,6 +104,7 @@ window.QUESTIONS = [
   },
   {
     id: "L24-07", lecture: 24, topic: "Dihydroxylation", type: "synthesis",
+    scheme: {"left": ["C1=CCCCC1"], "over": "?", "right": [["O[C@H]1CCCC[C@H]1O", "(a) cis"], ["O[C@H]1CCCC[C@@H]1O", "(b) trans"]], "ask": "give reagents for each"},
     prompt: "Starting from cyclohexene, give reagents to make (a) cis-1,2-cyclohexanediol and (b) trans-1,2-cyclohexanediol. Draw both products with stereochemistry.",
     hint: "One route is a syn dihydroxylation; the other goes through an epoxide.",
     key: "(a) cis diol: OsO4 (catalytic) with NMO (or cold dilute KMnO4, NaOH) — syn dihydroxylation. (b) trans diol: mCPBA to make the epoxide, then H3O+ (or NaOH/H2O) to open it anti.",
@@ -99,6 +112,7 @@ window.QUESTIONS = [
   },
   {
     id: "L24-08", lecture: 24, topic: "Dihydroxylation", type: "product",
+    scheme: {"left": ["C/C=C/C"], "over": "1) mCPBA", "under": "2) H3O+", "right": "?"},
     prompt: "Draw the product(s) of trans-2-butene treated with (1) mCPBA, then (2) H3O+. Is the product meso or racemic?",
     hint: "Syn epoxidation followed by anti opening = overall anti dihydroxylation.",
     key: "Overall anti dihydroxylation of trans-2-butene gives meso-2,3-butanediol (2R,3S). (For comparison, cis-2-butene would give the racemic (2R,3R)/(2S,3S) pair by this route.)",
@@ -108,6 +122,7 @@ window.QUESTIONS = [
   // ───────────── L25: EAS I ─────────────
   {
     id: "L25-01", lecture: 25, topic: "EAS mechanism", type: "mechanism",
+    scheme: {"left": ["c1ccccc1"], "over": "HNO3", "under": "H2SO4", "right": "?", "ask": "full mechanism"},
     prompt: "Draw the full mechanism for the nitration of benzene (HNO3, H2SO4), including (a) generation of the electrophile, (b) the sigma complex with ALL of its resonance forms, and (c) rearomatization.",
     hint: "The electrophile is NO2+. The sigma complex (arenium ion) has three resonance structures with the + charge ortho and para to the new C–N bond.",
     key: "(a) H2SO4 protonates HNO3 on an OH; loss of water gives the nitronium ion NO2+. (b) The benzene π bond attacks N of NO2+ (arrow to N, N=O π bond breaks onto O), giving the arenium ion; three resonance forms place + at the two ortho and the para positions. (c) HSO4– (or water) removes the proton from the sp3 carbon, restoring aromaticity. Product: nitrobenzene.",
@@ -115,6 +130,7 @@ window.QUESTIONS = [
   },
   {
     id: "L25-02", lecture: 25, topic: "EAS mechanism", type: "mechanism",
+    scheme: {"left": ["c1ccccc1"], "over": "Br2", "under": "FeBr3", "right": "?", "ask": "full mechanism"},
     prompt: "Draw the mechanism for bromination of benzene with Br2 and FeBr3, showing how the Lewis acid activates Br2.",
     hint: "FeBr3 polarizes Br–Br, making a much better electrophile (Br–Br–FeBr3 complex / Br+).",
     key: "Br2 lone pair coordinates to FeBr3 giving Br–Br+–FeBr3– (polarized). Benzene π bond attacks the terminal Br, expelling FeBr4–, to give the arenium ion (three resonance forms). FeBr4– removes the ring proton, regenerating FeBr3 and HBr. Product: bromobenzene.",
@@ -122,6 +138,7 @@ window.QUESTIONS = [
   },
   {
     id: "L25-03", lecture: 25, topic: "Friedel–Crafts", type: "mechanism",
+    scheme: {"left": ["c1ccccc1", "CC(=O)Cl"], "over": "AlCl3", "right": "?", "ask": "mechanism + product"},
     prompt: "Draw the mechanism for Friedel–Crafts acylation of benzene with acetyl chloride (CH3COCl) and AlCl3. Draw the electrophile and its resonance form.",
     hint: "The electrophile is the acylium ion, which is resonance-stabilized and does not rearrange.",
     key: "AlCl3 abstracts Cl– from CH3COCl to give the acylium ion CH3–C≡O+ ↔ CH3–C+=O (resonance). Benzene attacks the carbonyl carbon of the acylium ion to give the arenium ion (three resonance forms). AlCl4– removes the ring proton. Product: acetophenone (phenyl methyl ketone). (In practice a full equivalent of AlCl3 is needed because the ketone product complexes it.)",
@@ -129,6 +146,7 @@ window.QUESTIONS = [
   },
   {
     id: "L25-04", lecture: 25, topic: "Friedel–Crafts", type: "product",
+    scheme: {"left": ["c1ccccc1", "CCCCl"], "over": "AlCl3", "right": "?"},
     prompt: "Benzene is treated with 1-chloropropane and AlCl3. Draw the MAJOR product and the intermediate that explains it.",
     hint: "Friedel–Crafts ALKYLATION goes through carbocation-like intermediates that can rearrange.",
     key: "Major product: isopropylbenzene (cumene). The primary carbocation/complex undergoes a 1,2-hydride shift to the secondary propyl cation before attacking the ring. n-Propylbenzene is the minor product.",
@@ -136,6 +154,7 @@ window.QUESTIONS = [
   },
   {
     id: "L25-05", lecture: 25, topic: "Friedel–Crafts", type: "synthesis",
+    scheme: {"left": ["c1ccccc1"], "over": "?", "right": [["CCCc1ccccc1", ""]], "ask": "propose a synthesis"},
     prompt: "Propose a synthesis of n-propylbenzene (1-phenylpropane) from benzene. Explain (with drawings) why direct Friedel–Crafts alkylation with 1-chloropropane is a poor choice.",
     hint: "Acylation doesn't rearrange and stops after one addition. Then reduce the ketone.",
     key: "Friedel–Crafts acylation with propanoyl chloride (CH3CH2COCl) + AlCl3 gives propiophenone (phenyl ethyl ketone). Then reduce the ketone to CH2 with Clemmensen (Zn(Hg), HCl) or Wolff–Kishner (H2NNH2, KOH, heat). Direct alkylation gives mostly isopropylbenzene via hydride shift and also polyalkylation.",
@@ -143,6 +162,7 @@ window.QUESTIONS = [
   },
   {
     id: "L25-06", lecture: 25, topic: "EAS reactions", type: "product",
+    scheme: {"left": ["c1ccccc1"], "over": "SO3", "under": "H2SO4", "right": "?"},
     prompt: "Draw the product of benzene + fuming H2SO4 (SO3/H2SO4). Then draw the electrophile and note what makes this EAS reaction unusual.",
     hint: "The electrophile is SO3 itself (sulfur is very electrophilic). Think about what happens if you heat the product in dilute aqueous acid.",
     key: "Product: benzenesulfonic acid (Ph–SO3H). Electrophile: SO3 (or protonated SO3, HSO3+). Unusual: sulfonation is reversible — heating the sulfonic acid in dilute aqueous acid removes SO3 (desulfonation), so the SO3H group can be used as a removable blocking group.",
@@ -152,6 +172,7 @@ window.QUESTIONS = [
   // ───────────── L26: EAS II — directing effects ─────────────
   {
     id: "L26-01", lecture: 26, topic: "Directing effects", type: "mechanism",
+    scheme: {"left": ["Cc1ccccc1"], "over": "HNO3", "under": "H2SO4", "right": "?", "ask": "sigma complex (para) + products"},
     prompt: "Toluene is nitrated (HNO3/H2SO4). Draw the sigma complex for PARA attack with all resonance forms, and circle the one that explains why methyl is an ortho/para director. Draw the major products.",
     hint: "One resonance form puts the + charge on the carbon bearing the CH3 — a tertiary carbocation.",
     key: "For para attack, the three resonance forms place the + at the two positions ortho to the attack site and at the ipso carbon bearing CH3. The latter is a tertiary carbocation stabilized by the alkyl group (hyperconjugation/induction). Meta attack never puts the + on the CH3 carbon, so ortho/para are favored. Products: o-nitrotoluene and p-nitrotoluene (para major), little meta.",
@@ -159,6 +180,7 @@ window.QUESTIONS = [
   },
   {
     id: "L26-02", lecture: 26, topic: "Directing effects", type: "mechanism",
+    scheme: {"left": ["COc1ccccc1"], "over": "Br2", "under": "(no Lewis acid)", "right": "?"},
     prompt: "Anisole (methoxybenzene) reacts with Br2 without any Lewis acid. Draw the major product and the resonance structure of the sigma complex that shows why oxygen makes the ring so reactive.",
     hint: "The OCH3 lone pair can push into the ring to give a fourth resonance form with no carbocation at all.",
     key: "Major product: p-bromoanisole (ortho minor). For para (or ortho) attack, in addition to the three carbocation resonance forms, the oxygen lone pair donates to give an oxocarbenium (C=O+CH3) form where every carbon has an octet — strongly stabilizing. This extra form is only possible for ortho/para attack. Anisole is activated enough that no FeBr3 is needed.",
@@ -166,6 +188,7 @@ window.QUESTIONS = [
   },
   {
     id: "L26-03", lecture: 26, topic: "Directing effects", type: "mechanism",
+    scheme: {"left": ["[O-][N+](=O)c1ccccc1"], "over": "Br2", "under": "FeBr3", "right": "?"},
     prompt: "Nitrobenzene is brominated (Br2, FeBr3). Draw the major product and use the sigma complexes for meta vs. para attack to explain the regiochemistry.",
     hint: "Para attack puts a + next to the electron-poor nitro-bearing carbon. Meta attack avoids that.",
     key: "Major product: m-bromonitrobenzene. For ortho/para attack, one resonance form places the + on the carbon bearing NO2, directly adjacent to the partially positive nitrogen — very destabilized. For meta attack, the + is never on the NO2-bearing carbon, so the meta sigma complex is less destabilized (all positions are deactivated relative to benzene, but meta least so).",
@@ -173,6 +196,7 @@ window.QUESTIONS = [
   },
   {
     id: "L26-04", lecture: 26, topic: "Directing effects", type: "product",
+    scheme: {"left": ["Clc1ccccc1"], "over": "HNO3", "under": "H2SO4", "right": "?"},
     prompt: "Draw the major mononitration product(s) of chlorobenzene (HNO3/H2SO4). Is chlorine activating or deactivating, and where does it direct? Draw the resonance form that explains the directing effect.",
     hint: "Halogens are the odd case: inductively withdrawing but able to donate a lone pair by resonance.",
     key: "Products: o- and p-chloronitrobenzene (para major). Cl is deactivating (inductive withdrawal) but ortho/para directing because its lone pair can donate into the sigma complex for ortho/para attack, giving a halonium-type resonance form (C=Cl+).",
@@ -180,6 +204,7 @@ window.QUESTIONS = [
   },
   {
     id: "L26-05", lecture: 26, topic: "EAS synthesis", type: "synthesis",
+    scheme: {"left": ["c1ccccc1"], "over": "?", "right": [["CC(=O)c1cccc([N+](=O)[O-])c1", "(a)"], ["CC(=O)c1ccc(Br)cc1", "(b)"]], "ask": "propose syntheses"},
     prompt: "Propose syntheses from benzene of (a) 3-nitroacetophenone and (b) 4-bromoacetophenone. Order matters — explain.",
     hint: "Which group do you install first so that it directs the second one to the right spot?",
     key: "(a) Acylate first: CH3COCl/AlCl3 → acetophenone; then HNO3/H2SO4 — the acyl group is meta directing → 3-nitroacetophenone. (b) Brominate first: Br2/FeBr3 → bromobenzene; then CH3COCl/AlCl3 — Br is o/p directing, para major → 4-bromoacetophenone. Note: Friedel–Crafts does NOT work on nitrobenzene (too deactivated), so for (a) you cannot nitrate first.",
@@ -187,6 +212,7 @@ window.QUESTIONS = [
   },
   {
     id: "L26-06", lecture: 26, topic: "Directing effects", type: "product",
+    scheme: {"left": ["COc1ccc(C)cc1"], "over": "HNO3 (1 equiv)", "under": "H2SO4", "right": "?"},
     prompt: "Draw the major mononitration product of 4-methylanisole (p-methoxytoluene). Explain which substituent controls the regiochemistry.",
     hint: "When two directors disagree, the stronger activator wins. Both are o/p directors here, so it's about which one is stronger.",
     key: "Nitration occurs ortho to the OCH3 group (which is meta to CH3): 2-nitro-4-methylanisole (4-methyl-2-nitroanisole). OCH3 is a much stronger activator than CH3 (resonance donation), so it controls the position.",
@@ -194,6 +220,7 @@ window.QUESTIONS = [
   },
   {
     id: "L26-07", lecture: 26, topic: "Directing effects", type: "synthesis",
+    scheme: {"left": ["Nc1ccccc1"], "over": "?", "right": [["Nc1ccc([N+](=O)[O-])cc1", ""]], "extra": [["CC(=O)Nc1ccccc1", "acetanilide"]], "ask": "propose a synthesis"},
     prompt: "Direct nitration of aniline (HNO3/H2SO4) gives poor yields of the para product and lots of meta product. Explain why with a drawing, and show how acetanilide (N-phenylacetamide) solves the problem to make 4-nitroaniline.",
     hint: "What happens to the NH2 group in strong acid? And what does the acetyl group do to the nitrogen lone pair?",
     key: "In H2SO4, aniline's NH2 is protonated to NH3+, which has no lone pair, is strongly withdrawing, and is meta directing (also the ring is deactivated and aniline can be oxidized). Acetylating first (acetic anhydride) gives acetanilide: the amide N is still an o/p director (lone pair delocalized but still available), it's less basic so it doesn't get protonated, and the bulky acetyl group favors para. Nitration gives p-nitroacetanilide; hydrolysis (H3O+ or NaOH/H2O, heat) removes the acetyl group to give 4-nitroaniline.",
@@ -203,6 +230,7 @@ window.QUESTIONS = [
   // ───────────── L27: Enols, enolates, LDA ─────────────
   {
     id: "L27-01", lecture: 27, topic: "Enols & tautomerism", type: "mechanism",
+    scheme: {"left": ["O=C1CCCCC1"], "over": "cat. H3O+", "right": "?", "ask": "enol + mechanism"},
     prompt: "Draw the enol tautomer of cyclohexanone and the complete mechanism for ACID-catalyzed keto–enol tautomerization.",
     hint: "Under acid: protonate the carbonyl oxygen first, then remove an alpha proton.",
     key: "Acid catalysis: (1) carbonyl O lone pair takes a proton from H3O+ giving the protonated carbonyl (oxocarbenium); (2) water removes an α-hydrogen, electrons move to form the C=C and the C=O+ becomes C–OH. Enol: cyclohexen-1-ol (OH on an sp2 carbon of the ring double bond). Keto form is far more stable.",
@@ -210,6 +238,7 @@ window.QUESTIONS = [
   },
   {
     id: "L27-02", lecture: 27, topic: "Enolates", type: "mechanism",
+    scheme: {"left": ["CC(C)=O"], "over": "LDA", "under": "THF, −78 °C", "right": "?", "extra": [["[Li+].CC(C)[N-]C(C)C", "LDA"]]},
     prompt: "Draw the formation of the enolate of acetone using LDA (lithium diisopropylamide) in THF at −78 °C. Show both resonance forms of the enolate and the amine byproduct.",
     hint: "LDA is a strong, bulky base. Which proton does it remove? pKa of acetone ≈ 19–20, diisopropylamine ≈ 36.",
     key: "The nitrogen of LDA removes an α-hydrogen of acetone; arrows: N lone pair → H, C–H bond → C–C to form C=C, C=O π → O. Enolate resonance forms: carbanion (charge on C) ↔ oxyanion (charge on O, C=C). Byproduct: diisopropylamine. The reaction is essentially irreversible because diisopropylamine's pKa is much higher than acetone's.",
@@ -217,6 +246,7 @@ window.QUESTIONS = [
   },
   {
     id: "L27-03", lecture: 27, topic: "Kinetic vs thermodynamic enolates", type: "product",
+    scheme: {"left": ["CC1CCCCC1=O"], "over": "(a) LDA, THF, −78 °C", "under": "(b) NaOEt, EtOH, 25 °C", "right": "?"},
     prompt: "2-Methylcyclohexanone can form two different enolates. Draw the enolate formed with (a) LDA, THF, −78 °C and (b) NaOEt, EtOH, 25 °C (equilibrium). Label each as kinetic or thermodynamic and explain in one line each.",
     hint: "Fast and irreversible with a bulky base → least hindered proton. Reversible → most substituted (most stable) alkene.",
     key: "(a) LDA, −78 °C: kinetic enolate — deprotonation at the less hindered CH2 (C6), giving the less substituted C=C (double bond between C1 and C6). Bulky base, fast, irreversible. (b) NaOEt/EtOH, reversible: thermodynamic enolate — double bond between C1 and C2 (the carbon bearing CH3), the more substituted and more stable alkene.",
@@ -224,6 +254,7 @@ window.QUESTIONS = [
   },
   {
     id: "L27-04", lecture: 27, topic: "α-Halogenation", type: "mechanism",
+    scheme: {"left": ["CC(=O)c1ccccc1"], "over": "Br2", "under": "CH3CO2H", "right": "?", "ask": "mechanism + product"},
     prompt: "Draw the mechanism for acid-catalyzed α-bromination of acetophenone (Br2, CH3CO2H). Draw the product.",
     hint: "The nucleophile is the enol, not the enolate. Which step is rate-determining?",
     key: "(1) Acid protonates carbonyl O; (2) acetic acid/water removes α-H to form the enol (rate-determining — enol formation); (3) enol C=C attacks Br2, expelling Br–, giving the protonated carbonyl; (4) deprotonation of O gives 2-bromo-1-phenylethanone (α-bromoacetophenone, PhCOCH2Br). Only one Br adds under acidic conditions because the product's enol forms more slowly (Br is electron withdrawing).",
@@ -231,6 +262,7 @@ window.QUESTIONS = [
   },
   {
     id: "L27-05", lecture: 27, topic: "Enolates", type: "mechanism",
+    scheme: {"left": ["C[C@@H](C(C)=O)c1ccccc1"], "over": "NaOH", "under": "H2O", "right": "racemic", "ask": "explain with a mechanism"},
     prompt: "(R)-3-phenylbutan-2-one slowly loses its optical activity in NaOH/H2O. Draw the mechanism that explains this racemization.",
     hint: "The stereocenter is an α-carbon. What intermediate is planar?",
     key: "Hydroxide removes the α-hydrogen on the stereocenter (C3), forming a planar, achiral enolate (resonance: carbanion ↔ oxyanion/enol-like). Reprotonation by water at C3 occurs with equal probability from either face, giving a 1:1 mixture of (R) and (S) — racemic. Also reversible under these conditions.",
@@ -238,6 +270,7 @@ window.QUESTIONS = [
   },
   {
     id: "L27-06", lecture: 27, topic: "Enolates", type: "concept",
+    scheme: {"left": ["CC1CCCC1=O"], "over": "D2O (excess)", "under": "cat. NaOD", "right": "?"},
     prompt: "2-Methylcyclopentanone is stirred with excess D2O and catalytic NaOD. Draw the product and show how many hydrogens are replaced by deuterium. Mark the exchangeable positions.",
     hint: "Only α-hydrogens exchange. Count them on both sides of the carbonyl.",
     key: "Three H's exchange: the single H on C2 (the carbon bearing CH3) and the two H's on C5. Product: 2-methylcyclopentanone with D at C2 and two D's at C5 (2,5,5-trideuterio-2-methylcyclopentanone). The methyl hydrogens and C3/C4 hydrogens are not α and do not exchange.",
@@ -247,6 +280,7 @@ window.QUESTIONS = [
   // ───────────── L28: Alkylation ─────────────
   {
     id: "L28-01", lecture: 28, topic: "Enolate alkylation", type: "mechanism",
+    scheme: {"left": ["O=C1CCCCC1"], "over": "1) LDA, THF, −78 °C", "under": "2) CH3I", "right": "?", "ask": "mechanism + product"},
     prompt: "Draw the mechanism for the conversion of cyclohexanone to 2-methylcyclohexanone using (1) LDA, THF, −78 °C, then (2) CH3I.",
     hint: "Enolate formation, then an SN2 on the methyl iodide by the enolate carbon.",
     key: "(1) LDA removes an α-H to form the lithium enolate (both resonance forms). (2) The enolate's α-carbon (carbanion resonance form) attacks the carbon of CH3I in an SN2 reaction, expelling iodide; the C=O reforms. Product: 2-methylcyclohexanone.",
@@ -254,6 +288,7 @@ window.QUESTIONS = [
   },
   {
     id: "L28-02", lecture: 28, topic: "Enolate alkylation", type: "product",
+    scheme: {"left": ["CC1CCCCC1=O"], "over": "(a) LDA (1 eq), THF, −78 °C; then BnBr", "under": "(b) NaH, DME, 25 °C; then BnBr", "right": "?", "extra": [["BrCc1ccccc1", "BnBr"]]},
     prompt: "Draw the major product of 2-methylcyclohexanone treated with (a) LDA (1 equiv), THF, −78 °C then benzyl bromide; and (b) NaH, DME, 25 °C (equilibrating) then benzyl bromide.",
     hint: "Kinetic vs thermodynamic enolate decides which α-carbon gets the benzyl group.",
     key: "(a) Kinetic enolate at the less hindered C6 → 2-benzyl-6-methylcyclohexanone (benzyl on the CH2 carbon, methyl on the other side). (b) Thermodynamic enolate at C2 (methyl-bearing carbon) → 2-benzyl-2-methylcyclohexanone (a quaternary α-carbon).",
@@ -261,6 +296,7 @@ window.QUESTIONS = [
   },
   {
     id: "L28-03", lecture: 28, topic: "Acetoacetic ester synthesis", type: "synthesis",
+    scheme: {"left": ["CCOC(=O)CC(C)=O"], "over": "?", "right": [["CCCCCC(C)=O", ""]], "ask": "give reagents + all intermediates"},
     prompt: "Show how to make 2-heptanone from ethyl acetoacetate (ethyl 3-oxobutanoate) using an acetoacetic ester synthesis. Draw every intermediate and give reagents for each step.",
     hint: "Deprotonate between the carbonyls, alkylate, hydrolyze the ester, decarboxylate.",
     key: "(1) NaOEt, EtOH: deprotonation at the doubly α CH2 (pKa ≈ 11) gives the stabilized enolate. (2) 1-bromobutane (n-BuBr): SN2 alkylation gives ethyl 2-butyl-3-oxobutanoate. (3) H3O+, heat (or NaOH/H2O then H3O+, heat): ester hydrolysis to the β-keto acid, then decarboxylation (loss of CO2 via a 6-membered cyclic TS giving the enol) → 2-heptanone (CH3COCH2CH2CH2CH2CH3).",
@@ -268,6 +304,7 @@ window.QUESTIONS = [
   },
   {
     id: "L28-04", lecture: 28, topic: "Malonic ester synthesis", type: "mechanism",
+    scheme: {"left": ["CCOC(=O)CC(=O)OCC"], "over": "?", "right": [["OC(=O)CCc1ccccc1", ""]], "ask": "route + decarboxylation mechanism"},
     prompt: "Using diethyl malonate, show a synthesis of 3-phenylpropanoic acid. Then draw the MECHANISM of the final decarboxylation step.",
     hint: "Decarboxylation of a β-keto/β-diacid goes through a six-membered cyclic transition state and gives an enol first.",
     key: "(1) NaOEt/EtOH deprotonates diethyl malonate; (2) benzyl bromide alkylates (SN2) to give diethyl benzylmalonate; (3) H3O+, heat hydrolyzes both esters to benzylmalonic acid and decarboxylates. Decarboxylation mechanism: the carboxylic acid O–H hydrogen is transferred to the carbonyl O of the other acid through a six-membered cyclic TS while the C–C bond breaks and CO2 leaves, giving an enol; the enol tautomerizes to 3-phenylpropanoic acid (PhCH2CH2CO2H).",
@@ -275,6 +312,7 @@ window.QUESTIONS = [
   },
   {
     id: "L28-05", lecture: 28, topic: "Enamines", type: "mechanism",
+    scheme: {"left": ["O=C1CCCCC1"], "over": "1) pyrrolidine, cat. H+, −H2O", "under": "2) allyl bromide  3) H3O+", "right": "?", "extra": [["C1CCNC1", "pyrrolidine"], ["C=CCBr", "allyl bromide"]], "ask": "show enamine, alkylation, iminium"},
     prompt: "Draw the Stork enamine synthesis of 2-allylcyclohexanone from cyclohexanone: (1) pyrrolidine, cat. H+, −H2O; (2) allyl bromide; (3) H3O+. Draw the enamine, show the alkylation step with arrows, and the iminium intermediate.",
     hint: "The enamine's β-carbon is nucleophilic (like an enolate but neutral). Hydrolysis of the iminium regenerates the ketone.",
     key: "Cyclohexanone + pyrrolidine → carbinolamine → enamine (N on C1, C=C between C1 and C2). Enamine β-carbon (C2) attacks the CH2 of allyl bromide (SN2), the N lone pair pushes in to form the iminium ion (C=N+). Aqueous acid hydrolyzes the iminium back to the ketone, releasing pyrrolidinium. Product: 2-allylcyclohexanone.",
@@ -282,6 +320,7 @@ window.QUESTIONS = [
   },
   {
     id: "L28-06", lecture: 28, topic: "Enolate alkylation", type: "concept",
+    scheme: {"left": ["[O-]C1=CCCCC1", "CC(C)(C)Br"], "over": "THF", "right": "?", "ask": "what actually forms?"},
     prompt: "The enolate of cyclohexanone is treated with tert-butyl bromide. Draw what actually happens (major pathway) and explain why the expected 2-tert-butylcyclohexanone is NOT formed.",
     hint: "Enolates are strong bases as well as nucleophiles. Tertiary halides can't do SN2.",
     key: "SN2 at a tertiary carbon is impossible (sterically blocked), so the enolate acts as a base: it removes a β-hydrogen from tert-butyl bromide in an E2 elimination, giving isobutylene (2-methylpropene), bromide, and regenerated cyclohexanone. No C–C bond forms.",
@@ -291,6 +330,7 @@ window.QUESTIONS = [
   // ───────────── L29: Aldol ─────────────
   {
     id: "L29-01", lecture: 29, topic: "Aldol addition", type: "mechanism",
+    scheme: {"left": ["CC=O"], "over": "NaOH", "under": "H2O, 0 °C", "right": "?", "ask": "mechanism + product"},
     prompt: "Draw the complete mechanism for the base-catalyzed aldol addition of acetaldehyde (NaOH, H2O, cold) and the product.",
     hint: "Three steps: make the enolate, enolate attacks another aldehyde's carbonyl, protonate the alkoxide.",
     key: "(1) HO– removes an α-H from acetaldehyde to give the enolate. (2) The enolate carbon attacks the carbonyl carbon of a second acetaldehyde; the C=O π electrons go to O giving an alkoxide. (3) Water protonates the alkoxide, regenerating HO–. Product: 3-hydroxybutanal (a β-hydroxy aldehyde).",
@@ -298,6 +338,7 @@ window.QUESTIONS = [
   },
   {
     id: "L29-02", lecture: 29, topic: "Aldol condensation", type: "mechanism",
+    scheme: {"left": ["CCC=O"], "over": "NaOH", "under": "H2O, heat", "right": "?", "ask": "product + dehydration mechanism"},
     prompt: "Propanal is treated with NaOH in water and heated. Draw the final product and the mechanism of the dehydration step (from the β-hydroxy aldehyde to the enal).",
     hint: "Dehydration under base is E1cB: deprotonate α first, then kick out hydroxide.",
     key: "Aldol addition gives 3-hydroxy-2-methylpentanal. On heating, E1cB dehydration: HO– removes the α-H (on C2, between CHO and the CHOH carbon) to give the enolate; the enolate collapses, expelling HO– from C3 to form the C=C. Product: (E)-2-methylpent-2-enal (α,β-unsaturated aldehyde), conjugated.",
@@ -305,6 +346,7 @@ window.QUESTIONS = [
   },
   {
     id: "L29-03", lecture: 29, topic: "Crossed aldol", type: "product",
+    scheme: {"left": ["O=Cc1ccccc1", "CC(C)=O"], "over": "NaOH", "under": "H2O, heat", "right": "?"},
     prompt: "Benzaldehyde and acetone (1 equiv each) are mixed with NaOH. Draw the major product after dehydration and explain why this crossed aldol gives mostly one product.",
     hint: "Which partner has α-hydrogens? Which carbonyl is the better electrophile?",
     key: "Product: (E)-4-phenylbut-3-en-2-one (benzalacetone), PhCH=CH–C(=O)CH3. Benzaldehyde has no α-hydrogens so it can't form an enolate (can't self-condense), and aldehydes are more electrophilic than ketones, so the acetone enolate attacks benzaldehyde. Dehydration is favorable because the product is conjugated with the ring.",
@@ -312,6 +354,7 @@ window.QUESTIONS = [
   },
   {
     id: "L29-04", lecture: 29, topic: "Intramolecular aldol", type: "mechanism",
+    scheme: {"left": ["CC(=O)CCCC(C)=O"], "over": "NaOH", "under": "H2O, heat", "right": "?", "ask": "product + mechanism"},
     prompt: "Heptane-2,6-dione is treated with NaOH and heated. Draw the product and the mechanism. Explain why the alternative ring size does not form.",
     hint: "Two possible enolates; one closes a six-membered ring, the other a four-membered ring.",
     key: "Enolate at C1 (terminal CH3, or equivalently C7) attacks the C6 carbonyl → six-membered ring (β-hydroxy ketone), which dehydrates to 3-methylcyclohex-2-en-1-one. The alternative enolate at C3 attacking C6 would close a strained four-membered ring, which is disfavored. (Enolate at C3 attacking C2 would be a 3-ring — also not formed.)",
@@ -319,6 +362,7 @@ window.QUESTIONS = [
   },
   {
     id: "L29-05", lecture: 29, topic: "Aldol retrosynthesis", type: "synthesis",
+    scheme: {"left": "?", "over": "NaOH, heat", "right": [["CCC/C=C(/CC)C=O", ""]], "ask": "retrosynthesis — what is the starting aldehyde?"},
     prompt: "2-Ethylhex-2-enal is an aldol condensation product. Draw the retrosynthetic disconnection and identify the single starting aldehyde needed.",
     hint: "Break the C=C between α and β carbons; the β-carbon was a carbonyl, the α-carbon was the enolate carbon.",
     key: "Disconnect the C2=C3 double bond: the β carbon (C3) came from a carbonyl, the α carbon (C2, bearing the ethyl) came from the enolate. Both pieces are butanal (CH3CH2CH2CHO). So: 2 × butanal with NaOH, heat.",
@@ -326,6 +370,7 @@ window.QUESTIONS = [
   },
   {
     id: "L29-06", lecture: 29, topic: "Directed aldol", type: "product",
+    scheme: {"left": ["O=C1CCCCC1"], "over": "1) LDA, THF, −78 °C  2) PhCHO", "under": "3) aq. NH4Cl", "right": "?", "extra": [["O=Cc1ccccc1", "PhCHO"]]},
     prompt: "Cyclohexanone is treated with LDA in THF at −78 °C, then benzaldehyde is added, then aqueous NH4Cl workup. Draw the product.",
     hint: "Directed (crossed) aldol: preform the ketone enolate so only one nucleophile exists.",
     key: "2-(hydroxy(phenyl)methyl)cyclohexanone: the cyclohexanone enolate adds to benzaldehyde's carbonyl; the mild workup protonates the alkoxide without dehydration. (Formed as a mixture of diastereomers.)",
@@ -335,6 +380,7 @@ window.QUESTIONS = [
   // ───────────── L30: Michael / conjugate addition ─────────────
   {
     id: "L30-01", lecture: 30, topic: "Michael addition", type: "mechanism",
+    scheme: {"left": ["CCOC(=O)CC(=O)OCC", "O=C1C=CCCC1"], "over": "cat. NaOEt", "under": "EtOH", "right": "?", "ask": "mechanism + product"},
     prompt: "Draw the mechanism of the Michael addition of diethyl malonate to cyclohex-2-en-1-one with catalytic NaOEt in EtOH, and the final product.",
     hint: "The stabilized enolate attacks the β-carbon (1,4-addition), giving an enolate that is protonated and tautomerizes.",
     key: "(1) EtO– deprotonates diethyl malonate (pKa 13) to the stabilized enolate. (2) The malonate carbanion attacks the β-carbon of the enone; the C=C electrons push into C=O giving the cyclohexanone enolate. (3) EtOH protonates the enolate (on carbon, or on O to give the enol which tautomerizes). Product: diethyl 2-(3-oxocyclohexyl)malonate — malonate attached at C3 of cyclohexanone.",
@@ -342,6 +388,7 @@ window.QUESTIONS = [
   },
   {
     id: "L30-02", lecture: 30, topic: "1,2 vs 1,4 addition", type: "product",
+    scheme: {"left": ["O=C1C=CCCC1"], "over": "(a) CH3Li; then H3O+", "under": "(b) (CH3)2CuLi; then H3O+", "right": "?"},
     prompt: "Draw the major product when cyclohex-2-en-1-one is treated with (a) CH3Li then H3O+, and (b) (CH3)2CuLi (Gilman reagent) then H3O+.",
     hint: "Hard nucleophiles add to the carbonyl (1,2); soft cuprates add conjugate (1,4).",
     key: "(a) CH3Li: 1,2-addition → 1-methylcyclohex-2-en-1-ol (tertiary allylic alcohol, alkene retained). (b) Me2CuLi: 1,4-conjugate addition → 3-methylcyclohexanone (methyl at the β-carbon, ketone retained).",
@@ -349,6 +396,7 @@ window.QUESTIONS = [
   },
   {
     id: "L30-03", lecture: 30, topic: "Michael addition", type: "product",
+    scheme: {"left": ["CCOC(=O)CC(C)=O", "C=CC(C)=O"], "over": "1) cat. NaOEt, EtOH", "under": "2) H3O+, heat", "right": "?", "ask": "Michael adduct, then final product"},
     prompt: "Ethyl acetoacetate is treated with NaOEt (cat.) and methyl vinyl ketone (but-3-en-2-one). Draw the Michael adduct. Then draw the product after hydrolysis/decarboxylation (H3O+, heat).",
     hint: "Michael acceptor = MVK; donor = acetoacetate enolate. Then the usual acetoacetic-ester endgame.",
     key: "Michael adduct: ethyl 2-acetyl-5-oxohexanoate (the acetoacetate α-carbon bonded to the CH2 that was the terminal alkene carbon of MVK). After hydrolysis and decarboxylation: heptane-2,6-dione (a 1,5-diketone).",
@@ -356,6 +404,7 @@ window.QUESTIONS = [
   },
   {
     id: "L30-04", lecture: 30, topic: "Robinson annulation", type: "mechanism",
+    scheme: {"left": ["CC1C(=O)CCCC1=O", "C=CC(C)=O"], "over": "NaOEt, EtOH", "under": "then heat", "right": "?", "ask": "both stages + intermediates"},
     prompt: "Draw the Robinson annulation of 2-methylcyclohexane-1,3-dione with methyl vinyl ketone (base, then heat). Show the Michael adduct, the intramolecular aldol product, and the final bicyclic enone (the Wieland–Miescher ketone). Label the two stages.",
     hint: "Stage 1: Michael addition. Stage 2: intramolecular aldol condensation forming a new six-membered ring.",
     key: "Stage 1 (Michael): the dione's enolate at C2 (between the carbonyls, bearing the methyl) adds to the β-carbon of MVK → 2-methyl-2-(3-oxobutyl)cyclohexane-1,3-dione (1,5-diketone). Stage 2 (aldol): enolate of the side-chain methyl ketone (terminal CH3) attacks one ring carbonyl → β-hydroxy ketone with a new 6-ring; dehydration gives the bicyclic enone — the Wieland–Miescher ketone (angular methyl at the ring fusion, enone in the new ring, ketone remaining in the original ring).",
@@ -363,6 +412,7 @@ window.QUESTIONS = [
   },
   {
     id: "L30-05", lecture: 30, topic: "Michael addition", type: "concept",
+    scheme: {"left": ["C=CC(C)=O"], "over": "Nu⁻", "right": "?", "ask": "resonance structures"},
     prompt: "Explain with resonance structures why the β-carbon of an α,β-unsaturated ketone (e.g. methyl vinyl ketone) is electrophilic. Then draw the resonance-stabilized enolate formed after a nucleophile adds there.",
     hint: "Push the C=O π electrons onto oxygen, then push the C=C toward the carbonyl carbon.",
     key: "Resonance: C=C–C=O ↔ C=C–C+–O– ↔ +C–C=C–O–. The last form puts positive charge on the β-carbon, so both the carbonyl carbon (1,2) and the β-carbon (1,4) are electrophilic. After nucleophile addition to the β-carbon, the enolate Nu–C–C(–)–C=O ↔ Nu–C–C=C–O– is formed and then protonated.",
@@ -372,6 +422,7 @@ window.QUESTIONS = [
   // ───────────── L31: Claisen ─────────────
   {
     id: "L31-01", lecture: 31, topic: "Claisen condensation", type: "mechanism",
+    scheme: {"left": ["CCOC(C)=O"], "over": "1) NaOEt (1 equiv), EtOH", "under": "2) H3O+", "right": "?", "ask": "full mechanism"},
     prompt: "Draw the full mechanism of the Claisen condensation of ethyl acetate with NaOEt (1 equiv) in EtOH, followed by H3O+ workup. Explain why a FULL equivalent of base is required.",
     hint: "The final deprotonation of the β-keto ester (pKa ~11) is what drives the otherwise unfavorable equilibrium.",
     key: "(1) EtO– removes an α-H from ethyl acetate → ester enolate. (2) The enolate attacks the carbonyl carbon of a second ethyl acetate → tetrahedral alkoxide intermediate. (3) The tetrahedral intermediate collapses, expelling EtO– → ethyl acetoacetate (β-keto ester). (4) EtO– deprotonates the doubly-α CH2 (pKa ≈ 11) to give the stabilized enolate — this step is highly favorable and drives the equilibrium; it consumes the base, so a full equivalent is needed. (5) H3O+ workup reprotonates to give ethyl acetoacetate.",
@@ -379,6 +430,7 @@ window.QUESTIONS = [
   },
   {
     id: "L31-02", lecture: 31, topic: "Dieckmann condensation", type: "product",
+    scheme: {"left": ["CCOC(=O)CCCCC(=O)OCC"], "over": "1) NaOEt, EtOH", "under": "2) H3O+", "right": "?"},
     prompt: "Draw the product of diethyl hexanedioate (diethyl adipate) treated with NaOEt in EtOH, then H3O+. Show the key ring-forming step with arrows.",
     hint: "Intramolecular Claisen = Dieckmann. Count ring atoms.",
     key: "Ethyl 2-oxocyclopentane-1-carboxylate: the enolate at C2 (α to one ester) attacks the other ester's carbonyl (C6) forming a five-membered ring; the tetrahedral intermediate expels EtO–. Product is a cyclic β-keto ester.",
@@ -386,6 +438,7 @@ window.QUESTIONS = [
   },
   {
     id: "L31-03", lecture: 31, topic: "Crossed Claisen", type: "product",
+    scheme: {"left": ["CCOC(=O)c1ccccc1", "CCOC(C)=O"], "over": "1) NaOEt, EtOH", "under": "2) H3O+", "right": "?"},
     prompt: "Ethyl benzoate and ethyl acetate are treated with NaOEt, then H3O+. Draw the major product and explain why this crossed Claisen works well.",
     hint: "One ester has no α-hydrogens.",
     key: "Product: ethyl benzoylacetate (ethyl 3-oxo-3-phenylpropanoate), PhC(=O)CH2CO2Et. Ethyl benzoate has no α-H, so it can only be the electrophile; the ethyl acetate enolate is the only nucleophile, so only one cross-product forms (plus some ethyl acetate self-Claisen if benzoate is not in excess).",
@@ -393,6 +446,7 @@ window.QUESTIONS = [
   },
   {
     id: "L31-04", lecture: 31, topic: "Claisen condensation", type: "concept",
+    scheme: {"left": ["CCOC(=O)C(C)C"], "over": "NaOEt, EtOH", "right": "no reaction", "ask": "draw the would-be product; why does it fail?"},
     prompt: "Ethyl 2-methylpropanoate (ethyl isobutyrate) does NOT undergo Claisen condensation with NaOEt/EtOH. Draw the would-be product and explain why the reaction fails. What change would make it work?",
     hint: "Look at the α-carbon of the would-be β-keto ester. Can the base do its job?",
     key: "The would-be product, ethyl 2,2,4-trimethyl-3-oxopentanoate, has NO hydrogen on the carbon between the two carbonyls (it's quaternary), so the final driving deprotonation can't occur and the unfavorable equilibrium sits on the side of starting material. Fix: use a much stronger base (e.g. LDA at −78 °C, or NaH) so the enolate of the starting ester forms completely and irreversibly, then add the acylating partner.",
@@ -400,6 +454,7 @@ window.QUESTIONS = [
   },
   {
     id: "L31-05", lecture: 31, topic: "Claisen synthesis", type: "synthesis",
+    scheme: {"left": ["CCOC(C)=O"], "over": "?", "right": [["CCCCC(C)=O", ""]], "ask": "give reagents + intermediates"},
     prompt: "Starting from ethyl acetate and any alkyl halide, show a synthesis of 2-hexanone. Give reagents for every step and draw each intermediate.",
     hint: "Claisen → alkylation → hydrolysis/decarboxylation.",
     key: "(1) Ethyl acetate + NaOEt (1 equiv), then H3O+ → ethyl acetoacetate (Claisen). (2) NaOEt, then 1-bromopropane → ethyl 2-propyl-3-oxobutanoate (SN2 alkylation of the stabilized enolate). (3) H3O+, heat (hydrolysis + decarboxylation) → 2-hexanone, CH3COCH2CH2CH2CH3.",
@@ -407,6 +462,7 @@ window.QUESTIONS = [
   },
   {
     id: "L31-06", lecture: 31, topic: "Mixed review", type: "synthesis",
+    scheme: {"left": ["CCOC(=O)CC(C)=O", "C=CC(C)=O"], "over": "?", "right": [["CC1=CC(=O)CCC1", ""]], "ask": "propose a synthesis, name each step"},
     prompt: "Propose a synthesis of 3-methylcyclohex-2-en-1-one from ethyl acetoacetate and methyl vinyl ketone. Name each reaction type.",
     hint: "Michael, then hydrolysis/decarboxylation, then intramolecular aldol condensation.",
     key: "(1) NaOEt (cat.), MVK: Michael addition → ethyl 2-acetyl-5-oxohexanoate. (2) H3O+, heat: ester hydrolysis + decarboxylation → heptane-2,6-dione. (3) NaOH, heat: intramolecular aldol condensation → 3-methylcyclohex-2-en-1-one. (Alternatively steps 2 and 3 can be merged under basic hydrolysis conditions.)",

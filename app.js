@@ -40,8 +40,57 @@
   }
   const current = () => ALL.find(q => q.id === order[idx]);
 
+  // ── reaction scheme rendering (SMILES → SVG via smiles-drawer)
+  const drawer = window.SmiDrawer ? new SmiDrawer({ width: 300, height: 190, bondThickness: 1.1, bondLength: 17, fontSizeLarge: 7, fontSizeSmall: 5, padding: 6, compactDrawing: false, terminalCarbons: false, explicitHydrogens: false }) : null;
+  function molEl(smiles, label) {
+    const wrap = document.createElement("div"); wrap.className = "mol";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    wrap.appendChild(svg);
+    if (drawer) {
+      try {
+        drawer.draw(smiles, svg, "light", () => sizeSvg(svg), () => { svg.remove(); wrap.textContent = smiles; });
+        sizeSvg(svg);
+      } catch (e) { svg.remove(); wrap.textContent = smiles; }
+    }
+    else wrap.textContent = smiles;
+    if (label) { const l = document.createElement("div"); l.className = "lbl"; l.textContent = label; wrap.appendChild(l); }
+    return wrap;
+  }
+  function sizeSvg(svg, scale = 1.15, maxW = 160) {
+    const vb = (svg.getAttribute("viewBox") || "").split(/\s+/).map(Number);
+    if (vb.length !== 4 || !vb[2]) return;
+    let w = vb[2] * scale, h = vb[3] * scale;
+    if (w > maxW) { h *= maxW / w; w = maxW; }
+    svg.setAttribute("width", Math.round(w)); svg.setAttribute("height", Math.round(h));
+  }
+  function sideEls(side) {
+    const out = [];
+    if (side === "?") { const b = document.createElement("div"); b.className = "qbox"; b.textContent = "?"; out.push(b); return out; }
+    if (typeof side === "string") { const t = document.createElement("div"); t.className = "textres"; t.textContent = side; out.push(t); return out; }
+    side.forEach((m, i) => {
+      if (i) { const p = document.createElement("span"); p.className = "plus"; p.textContent = "+"; out.push(p); }
+      out.push(Array.isArray(m) ? molEl(m[0], m[1]) : molEl(m));
+    });
+    return out;
+  }
+  function renderScheme(s) {
+    const box = $("#scheme"); box.innerHTML = "";
+    if (!s) { box.classList.remove("on"); return; }
+    box.classList.add("on");
+    sideEls(s.left).forEach(e => box.appendChild(e));
+    const ar = document.createElement("div"); ar.className = "arrow";
+    const over = document.createElement("div"); over.className = "over" + (s.over === "?" ? " q" : ""); over.textContent = s.over || ""; ar.appendChild(over);
+    ar.insertAdjacentHTML("beforeend", '<svg class="shaft" viewBox="0 0 100 16" preserveAspectRatio="none"><line x1="0" y1="8" x2="92" y2="8"/><polygon points="90,3 100,8 90,13"/></svg>');
+    if (s.under) { const u = document.createElement("div"); u.className = "under"; u.textContent = s.under; ar.appendChild(u); }
+    box.appendChild(ar);
+    sideEls(s.right).forEach(e => box.appendChild(e));
+    if (s.extra?.length) { const ex = document.createElement("div"); ex.className = "extra"; s.extra.forEach(([sm, lb]) => ex.appendChild(molEl(sm, lb))); box.appendChild(ex); }
+    if (s.ask) { const k = document.createElement("div"); k.className = "ask"; k.textContent = s.ask; box.appendChild(k); }
+  }
+
   function showQuestion() {
     const q = current(); if (!q) return;
+    renderScheme(q.scheme);
     $("#qLecture").textContent = `L${q.lecture}`;
     $("#qTopic").textContent = q.topic;
     $("#qType").textContent = q.type;

@@ -7,9 +7,10 @@ A single-page web app for studying Chem 17 Exam 3 (Modules 8–10, Lectures 23�
 ## Files
 
 ```
-index.html     the app (layout + styles)
-app.js         canvas, grading, settings, progress
-questions.js   question bank — edit this to add questions
+index.html            the app (layout + styles)
+app.js                canvas, reaction-scheme rendering, grading, settings, progress
+questions.js          question bank — edit this to add questions
+smiles-drawer.min.js  structure renderer (SMILES → SVG), vendored
 README.md
 ```
 
@@ -52,9 +53,18 @@ Open `questions.js`. Each entry looks like:
   prompt: "What the student sees.",
   hint:   "Shown when they tap Hint.",
   key:    "Shown when they tap Reveal key.",
-  rubric: "Hidden. Tell the grader exactly what earns full / partial / no credit."
+  rubric: "Hidden. Tell the grader exactly what earns full / partial / no credit.",
+  scheme: {                                   // drawn above the prompt, exam-style
+    left:  ["CC(C)=O", "O=Cc1ccccc1"],        // reactant SMILES (or "?" for retrosynthesis)
+    over:  "NaOH", under: "H2O, heat",        // text above / below the arrow ("?" = give reagents)
+    right: "?",                               // "?" box, a text label, or [[smiles, label], ...]
+    extra: [["CC(=O)Cl", "acetyl chloride"]], // optional labelled structures shown underneath
+    ask:   "mechanism + product"              // optional small caption
+  }
 }
 ```
+
+Structures are drawn from SMILES by smiles-drawer; use `[C@H]`/`[C@@H]` for wedges and `/` `\` for E/Z.
 
 The rubric is what makes grading accurate — be concrete about regiochemistry, stereochemistry, which intermediates must appear, and common wrong answers to penalize. Good sources for new questions: the Section 8–10 practice problems, PSets 8–10, and the Exam 3 practice exams once they're posted on Canvas.
 
