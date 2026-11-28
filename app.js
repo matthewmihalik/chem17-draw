@@ -102,6 +102,7 @@
     $("#gradeStatus").textContent = "";
     conversation = [];
     clearCanvas(false);
+    if (typeof kLoaded !== "undefined" && kLoaded) { const k = K(); if (k) { try { k.setMolecule(""); } catch {} } }
     store.set(LS.qIndex, idx);
     const r = results[q.id];
     const best = r && r.length ? Math.max(...r.map(x => x.score)) : null;
@@ -145,6 +146,7 @@
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
   function drawStroke(s) {
+    if (s.img) { ctx.globalCompositeOperation = "source-over"; ctx.drawImage(s.img, s.x, s.y, s.w, s.h); return; }
     if (s.pts.length === 1) { strokeStyle(s); ctx.lineWidth = widthFor(s, s.pts[0].p); ctx.beginPath(); ctx.arc(s.pts[0].x, s.pts[0].y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); return; }
     for (let i = 1; i < s.pts.length; i++) drawSegment(s, s.pts[i - 1], s.pts[i]);
   }
@@ -194,7 +196,10 @@
   function exportPNG() {
     if (!strokes.length) return null;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const s of strokes) if (!s.eraser) for (const p of s.pts) { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); }
+    for (const s of strokes) {
+      if (s.img) { minX = Math.min(minX, s.x); minY = Math.min(minY, s.y); maxX = Math.max(maxX, s.x + s.w); maxY = Math.max(maxY, s.y + s.h); continue; }
+      if (!s.eraser) for (const p of s.pts) { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); }
+    }
     if (!isFinite(minX)) return null;
     const m = 30;
     const x0 = Math.max(0, minX - m), y0 = Math.max(0, minY - m), w = Math.min(cssW, maxX + m) - x0, h = Math.min(cssH, maxY + m) - y0;
@@ -207,10 +212,58 @@
     return out.toDataURL("image/png").split(",")[1];
   }
 
+  // ────────────────────────────────────────── Build mode (Ketcher structure editor)
+  const kFrame = $("#ketcher");
+  let kLoaded = false, mode = "draw";
+  const K = () => { try { return kFrame.contentWindow && kFrame.contentWindow.ketcher; } catch { return null; } };
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+    $("#board").classList.toggle("build", m === "build");
+    if (m === "build" && !kLoaded) { kLoaded = true; kFrame.src = "ketcher/index.html"; $("#kStatus").textContent = "Loading editor…"; }
+    if (m === "draw") sizeCanvas();
+  }
+  window.addEventListener("message", (e) => { if (e.data && e.data.type === "ketcher-ready") { $("#kStatus").textContent = ""; } });
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+  async function kSnapshot() {
+    const w = kFrame.contentWindow; if (!w || !w.snapshotSVG) return null;
+    const snap = w.snapshotSVG(); if (!snap) return null;
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([snap.svg], { type: "image/svg+xml" }));
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    URL.revokeObjectURL(url);
+    let smiles = ""; try { smiles = await K().getSmiles(); } catch {}
+    return { img, width: snap.width, height: snap.height, smiles };
+  }
+  function kBuildPNG(snap) {
+    const scale = Math.min(2, 1568 / Math.max(snap.width, snap.height));
+    const c = document.createElement("canvas"); c.width = Math.round(snap.width * scale); c.height = Math.round(snap.height * scale);
+    const o = c.getContext("2d"); o.fillStyle = "#fff"; o.fillRect(0, 0, c.width, c.height); o.drawImage(snap.img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/png").split(",")[1];
+  }
+  $("#kLoadBtn").onclick = async () => {
+    const q = current(), k = K(); if (!k) { toast("Editor still loading"); return; }
+    const left = q.scheme && Array.isArray(q.scheme.left) ? q.scheme.left.map(m => Array.isArray(m) ? m[0] : m) : [];
+    if (!left.length) { toast("No reactant structure for this question"); return; }
+    try { await k.setMolecule(left.join(".")); toast("Reactants loaded"); } catch (e) { toast("Couldn't load: " + e.message); }
+  };
+  $("#kClearBtn").onclick = async () => { const k = K(); if (k) { try { await k.setMolecule(""); } catch {} } };
+  $("#kStampBtn").onclick = async () => {
+    const snap = await kSnapshot(); if (!snap) { toast("Nothing to stamp"); return; }
+    // place below existing content, scaled to fit the canvas width
+    let bottom = 20; for (const s of strokes) { if (s.img) bottom = Math.max(bottom, s.y + s.h); else if (!s.eraser) for (const p of s.pts) bottom = Math.max(bottom, p.y); }
+    const maxW = cssW - 40; let w = snap.width, h = snap.height; if (w > maxW) { h *= maxW / w; w = maxW; }
+    const y = bottom + 20; if (y + h > cssH) { extra += (y + h - cssH) + 200; sizeCanvas(); }
+    strokes.push({ img: snap.img, x: 20, y, w, h }); redoStack = []; redraw();
+    setMode("draw"); toast("Stamped — annotate with the Pencil");
+    board.scrollTo({ top: Math.max(0, y - 40), behavior: "smooth" });
+  };
+
   // ────────────────────────────────────────── grading
   const SYSTEM = `You are a rigorous but encouraging teaching fellow for Harvard CHEM 17 (Principles of Organic Chemistry, Liau & Matchacheep), helping a student prepare for Exam 3 (alkene additions, epoxides, electrophilic aromatic substitution, enols/enolates, alkylation, aldol, Michael, Claisen).
 
-The student drew their answer BY HAND with an Apple Pencil. You receive the question, a hidden answer key and rubric, the student's drawing (PNG), and optional typed notes.
+The student answered either BY HAND with an Apple Pencil, by building the structure in a ChemDraw-style editor (you may also get its SMILES — trust the image for stereo/arrows, the SMILES for connectivity), or both. You receive the question, a hidden answer key and rubric, the student's image(s), and optional typed notes.
 
 How to grade:
 - Read the drawing carefully: skeletal structures, wedges/dashes, charges, lone pairs, curved arrows, resonance arrows, reagent labels, text annotations. Handwriting may be messy; give the benefit of the doubt on sloppiness but NOT on chemistry.
@@ -253,16 +306,21 @@ Respond with ONLY a JSON object (no markdown fences) with this shape:
   $("#gradeBtn").onclick = async () => {
     const q = current();
     const png = exportPNG();
-    if (!png) { toast("Draw something first"); return; }
+    const snap = kLoaded ? await kSnapshot() : null;
+    if (!png && !snap) { toast("Draw or build something first"); return; }
     const notes = $("#notes").value.trim();
     const btn = $("#gradeBtn"); btn.disabled = true;
     $("#gradeStatus").innerHTML = '<span class="spinner"></span> Grading…';
     $("#fbCard").style.display = "block"; $("#feedback").innerHTML = ""; $("#chat").innerHTML = "";
 
+    const parts = [];
+    if (png) parts.push("a hand drawing (Apple Pencil) — image 1");
+    if (snap) parts.push(`a structure built in a ChemDraw-style editor — image ${png ? 2 : 1}` + (snap.smiles ? ` (SMILES as exported by the editor: ${snap.smiles})` : ""));
     const userContent = [
-      { type: "text", text: `QUESTION (${q.id}, Lecture ${q.lecture}, ${q.topic}, type: ${q.type}):\n${q.prompt}\n\nANSWER KEY (hidden from student):\n${q.key}\n\nRUBRIC (hidden from student):\n${q.rubric}\n\nSTUDENT'S TYPED NOTES: ${notes || "(none)"}\n\nThe student's hand drawing is attached. Grade it.` },
-      { type: "image", source: { type: "base64", media_type: "image/png", data: png } }
+      { type: "text", text: `QUESTION (${q.id}, Lecture ${q.lecture}, ${q.topic}, type: ${q.type}):\n${q.prompt}\n\nANSWER KEY (hidden from student):\n${q.key}\n\nRUBRIC (hidden from student):\n${q.rubric}\n\nSTUDENT'S TYPED NOTES: ${notes || "(none)"}\n\nThe student submitted: ${parts.join("; ")}. The hand drawing may contain a stamped (computer-drawn) structure with hand-drawn arrows/charges on top — treat both as the student's answer. Grade it.` }
     ];
+    if (png) userContent.push({ type: "image", source: { type: "base64", media_type: "image/png", data: png } });
+    if (snap) userContent.push({ type: "image", source: { type: "base64", media_type: "image/png", data: kBuildPNG(snap) } });
     conversation = [{ role: "user", content: userContent }];
 
     try {

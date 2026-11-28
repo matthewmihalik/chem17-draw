@@ -11,10 +11,11 @@ index.html            the app (layout + styles)
 app.js                canvas, reaction-scheme rendering, grading, settings, progress
 questions.js          question bank — edit this to add questions
 smiles-drawer.min.js  structure renderer (SMILES → SVG), vendored
+ketcher/              Ketcher structure editor (EPAM, Apache-2.0), prebuilt static bundle
 README.md
 ```
 
-No build step, no dependencies.
+No build step. The `ketcher/` folder is a prebuilt bundle (≈15 MB, loads only when you first open Build mode, cached afterwards).
 
 ## Deploy to GitHub Pages (5 minutes)
 
@@ -35,6 +36,8 @@ The key is stored only in that browser's `localStorage`. It is never written int
 Rough cost per grade: Sonnet ≈ 1–2¢, Haiku well under 1¢, Opus a few cents. A 50-question study session on Sonnet is about a dollar.
 
 ## Using it
+
+- **Draw / Build** toggle in the toolbar. *Draw* is the Pencil canvas. *Build* is a ChemDraw-style editor (Ketcher) — click atoms and bonds, use the ring templates along the bottom, the element list on the right. **Load reactants** drops the question's starting material in so you only have to modify it. **Stamp onto canvas** pastes what you built onto the Draw canvas so you can add curved arrows and charges with the Pencil. Grading sends whatever you have in both — a built structure, a hand drawing, or a stamped structure with hand-drawn arrows.
 
 - **Apple Pencil draws, fingers scroll** (default). Turn off "Apple Pencil only" in Settings to draw with a finger or mouse.
 - Pressure changes line weight. Four ink colors (black for structures, red for arrows/charges, blue/green for annotations work well for the grader).

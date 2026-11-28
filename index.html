@@ -107,6 +107,14 @@
   .swatch.active { outline-color:var(--ink); }
   #sizeRange { width:80px; margin:0 6px; accent-color:var(--ink); }
   .tool.text { width:auto; padding:0 10px; font-size:13px; font-weight:500; }
+  .modes button { padding:6px 12px; font-size:13px; }
+  .modes button.active { background:var(--ink); color:var(--panel); }
+  #ketcher { display:none; flex:1; min-height:0; border:none; width:100%; background:#fff; }
+  .build-only { display:none !important; }
+  #board.build .build-only { display:flex !important; }
+  #board.build .draw-only { display:none !important; }
+  #board.build #scroll { display:none; }
+  #board.build #ketcher { display:block; }
   #scroll { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; background:var(--paper); }
   #scroll.pen-only { touch-action:pan-x pan-y; }
   #scroll.any-input { touch-action:none; }
@@ -192,28 +200,37 @@
 
   <section id="board">
     <div id="tools">
-      <div class="group">
+      <div class="seg modes"><button class="active" data-mode="draw">Draw</button><button data-mode="build">Build</button></div>
+      <div class="div"></div>
+      <div class="group draw-only">
         <button class="tool active" data-tool="pen" title="Pen"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M13 7l3 3"/></svg></button>
         <button class="tool" data-tool="eraser" title="Eraser"><svg viewBox="0 0 24 24"><path d="M15 4l5 5-9 9H7l-3-3 11-11z"/><path d="M6 20h14"/></svg></button>
       </div>
-      <div class="div"></div>
-      <div class="group">
+      <div class="div draw-only"></div>
+      <div class="group draw-only">
         <span class="swatch active" data-color="#1c1b18" style="background:#1c1b18"></span>
         <span class="swatch" data-color="#a51c30" style="background:#a51c30"></span>
         <span class="swatch" data-color="#2b6cb0" style="background:#2b6cb0"></span>
         <span class="swatch" data-color="#2c7a4b" style="background:#2c7a4b"></span>
         <input type="range" id="sizeRange" min="1" max="8" step="0.5" value="2.5" title="Pen size">
       </div>
-      <div class="div"></div>
-      <div class="group">
+      <div class="div draw-only"></div>
+      <div class="group draw-only">
         <button class="tool" id="undoBtn" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
         <button class="tool" id="redoBtn" title="Redo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
         <button class="tool" id="clearBtn" title="Clear"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
       </div>
-      <div class="div"></div>
-      <button class="tool text" id="moreSpaceBtn">+ space</button>
+      <div class="div draw-only"></div>
+      <button class="tool text draw-only" id="moreSpaceBtn">+ space</button>
+      <div class="group build-only">
+        <button class="tool text" id="kLoadBtn">Load reactants</button>
+        <button class="tool text" id="kStampBtn">Stamp onto canvas</button>
+        <button class="tool text" id="kClearBtn">Clear</button>
+        <span class="hint" id="kStatus"></span>
+      </div>
     </div>
     <div id="scroll" class="pen-only"><canvas id="paper"></canvas></div>
+    <iframe id="ketcher" title="Structure editor"></iframe>
   </section>
 </main>
 
