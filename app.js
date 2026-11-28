@@ -1,0 +1,320 @@
+/* Chem 17 Exam 3 — draw with Apple Pencil, get graded by Claude.
+   Everything runs in the browser. Your API key stays in localStorage. */
+
+(() => {
+  // ────────────────────────────────────────── state
+  const LS = {
+    key: "c17.apiKey", model: "c17.model", penOnly: "c17.penOnly",
+    lectures: "c17.lectures", results: "c17.results", qIndex: "c17.qIndex", order: "c17.order"
+  };
+  const $ = (s) => document.querySelector(s);
+  const store = {
+    get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  const ALL = window.QUESTIONS || [];
+  const LECTURES = [...new Set(ALL.map(q => q.lecture))].sort((a, b) => a - b);
+  const LECTURE_NAMES = {
+    23: "Alkene addition I", 24: "Alkene addition II / epoxides", 25: "EAS I",
+    26: "EAS II (directing)", 27: "Enols, enolates, LDA", 28: "Alkylation",
+    29: "Aldol", 30: "Michael", 31: "Claisen"
+  };
+
+  let enabledLectures = new Set(store.get(LS.lectures, LECTURES));
+  let order = [];           // array of question ids in current order
+  let idx = 0;
+  let results = store.get(LS.results, {});   // id -> [{score, verdict, ts}]
+  let conversation = [];    // messages for follow-up chat (current attempt)
+
+  // ────────────────────────────────────────── question navigation
+  function buildOrder(shuffle = false) {
+    let qs = ALL.filter(q => enabledLectures.has(q.lecture));
+    if (!qs.length) qs = ALL.slice();
+    order = qs.map(q => q.id);
+    if (shuffle) {
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    }
+    store.set(LS.order, order);
+    idx = Math.min(idx, order.length - 1);
+  }
+  const current = () => ALL.find(q => q.id === order[idx]);
+
+  function showQuestion() {
+    const q = current(); if (!q) return;
+    $("#qLecture").textContent = `L${q.lecture}`;
+    $("#qTopic").textContent = q.topic;
+    $("#qType").textContent = q.type;
+    $("#qprompt").textContent = q.prompt;
+    $("#hintBox").textContent = q.hint; $("#hintBox").classList.remove("open");
+    $("#keyBox").textContent = q.key; $("#keyBox").classList.remove("open");
+    $("#notes").value = "";
+    $("#fbCard").style.display = "none"; $("#feedback").innerHTML = ""; $("#chat").innerHTML = "";
+    $("#gradeStatus").textContent = "";
+    conversation = [];
+    clearCanvas(false);
+    store.set(LS.qIndex, idx);
+    const r = results[q.id];
+    const best = r && r.length ? Math.max(...r.map(x => x.score)) : null;
+    $("#progressPill").textContent = `${idx + 1}/${order.length}${best != null ? ` · best ${best}/10` : ""}`;
+  }
+
+  $("#nextBtn").onclick = () => { idx = (idx + 1) % order.length; showQuestion(); };
+  $("#prevBtn").onclick = () => { idx = (idx - 1 + order.length) % order.length; showQuestion(); };
+  $("#shuffleBtn").onclick = () => { buildOrder(true); idx = 0; showQuestion(); toast("Shuffled"); };
+  $("#hintBtn").onclick = () => $("#hintBox").classList.toggle("open");
+  $("#revealBtn").onclick = () => $("#keyBox").classList.toggle("open");
+
+  // ────────────────────────────────────────── canvas
+  const board = $("#scroll"), canvas = $("#paper"), ctx = canvas.getContext("2d");
+  let strokes = [], redoStack = [], live = null;
+  let tool = "pen", color = "#1c1b18", baseSize = 2.5;
+  let cssW = 0, cssH = 0, extra = 0;
+  const DPR = Math.min(window.devicePixelRatio || 1, 3);
+
+  function sizeCanvas() {
+    cssW = board.clientWidth;
+    cssH = Math.max(board.clientHeight, 700) + extra;
+    canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * DPR); canvas.height = Math.round(cssH * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    redraw();
+  }
+  window.addEventListener("resize", sizeCanvas);
+  $("#moreSpaceBtn").onclick = () => { extra += 500; sizeCanvas(); };
+
+  function strokeStyle(s) {
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (s.eraser) { ctx.globalCompositeOperation = "destination-out"; ctx.strokeStyle = "rgba(0,0,0,1)"; }
+    else { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = s.color; }
+  }
+  function widthFor(s, p) { const w = s.size * (0.55 + 0.9 * (p ?? 0.5)); return s.eraser ? w * 6 : w; }
+
+  function drawSegment(s, a, b) {
+    strokeStyle(s);
+    ctx.lineWidth = widthFor(s, (a.p + b.p) / 2);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  function drawStroke(s) {
+    if (s.pts.length === 1) { strokeStyle(s); ctx.lineWidth = widthFor(s, s.pts[0].p); ctx.beginPath(); ctx.arc(s.pts[0].x, s.pts[0].y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); return; }
+    for (let i = 1; i < s.pts.length; i++) drawSegment(s, s.pts[i - 1], s.pts[i]);
+  }
+  function redraw() {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
+    for (const s of strokes) drawStroke(s);
+    ctx.globalCompositeOperation = "source-over";
+  }
+  function clearCanvas(confirmFirst = true) {
+    if (confirmFirst && strokes.length && !confirm("Clear the whole drawing?")) return;
+    strokes = []; redoStack = []; live = null; redraw();
+  }
+
+  const penOnly = () => store.get(LS.penOnly, true);
+  function accepts(e) { return !(penOnly() && e.pointerType === "touch"); }
+  function pos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pointerType === "pen" ? e.pressure : 0.5 }; }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!accepts(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    live = { color, size: baseSize, eraser: tool === "eraser", pts: [pos(e)], id: e.pointerId };
+    drawStroke(live);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!live || e.pointerId !== live.id) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ce of evs) { const pt = pos(ce); const last = live.pts[live.pts.length - 1]; live.pts.push(pt); drawSegment(live, last, pt); }
+  });
+  const end = (e) => { if (!live || e.pointerId !== live.id) return; strokes.push(live); live = null; redoStack = []; };
+  canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
+
+  $("#undoBtn").onclick = () => { if (strokes.length) { redoStack.push(strokes.pop()); redraw(); } };
+  $("#redoBtn").onclick = () => { if (redoStack.length) { strokes.push(redoStack.pop()); redraw(); } };
+  $("#clearBtn").onclick = () => clearCanvas(true);
+  $("#sizeRange").oninput = (e) => baseSize = parseFloat(e.target.value);
+  document.querySelectorAll(".tool[data-tool]").forEach(b => b.onclick = () => { tool = b.dataset.tool; document.querySelectorAll(".tool[data-tool]").forEach(x => x.classList.toggle("active", x === b)); });
+  document.querySelectorAll(".swatch").forEach(s => s.onclick = () => { color = s.dataset.color; tool = "pen"; document.querySelectorAll(".swatch").forEach(x => x.classList.toggle("active", x === s)); document.querySelectorAll(".tool[data-tool]").forEach(x => x.classList.toggle("active", x.dataset.tool === "pen")); });
+
+  function applyInputMode() {
+    const po = penOnly();
+    board.classList.toggle("pen-only", po); board.classList.toggle("any-input", !po);
+  }
+
+  // Export: white background, trimmed to the drawn area (+margin), downscaled to ≤1568px on the long side.
+  function exportPNG() {
+    if (!strokes.length) return null;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const s of strokes) if (!s.eraser) for (const p of s.pts) { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); }
+    if (!isFinite(minX)) return null;
+    const m = 30;
+    const x0 = Math.max(0, minX - m), y0 = Math.max(0, minY - m), w = Math.min(cssW, maxX + m) - x0, h = Math.min(cssH, maxY + m) - y0;
+    const scale = Math.min(1, 1568 / Math.max(w, h)) * Math.min(DPR, 2);
+    const out = document.createElement("canvas");
+    out.width = Math.round(w * scale); out.height = Math.round(h * scale);
+    const o = out.getContext("2d");
+    o.fillStyle = "#fff"; o.fillRect(0, 0, out.width, out.height);
+    o.drawImage(canvas, x0 * DPR, y0 * DPR, w * DPR, h * DPR, 0, 0, out.width, out.height);
+    return out.toDataURL("image/png").split(",")[1];
+  }
+
+  // ────────────────────────────────────────── grading
+  const SYSTEM = `You are a rigorous but encouraging teaching fellow for Harvard CHEM 17 (Principles of Organic Chemistry, Liau & Matchacheep), helping a student prepare for Exam 3 (alkene additions, epoxides, electrophilic aromatic substitution, enols/enolates, alkylation, aldol, Michael, Claisen).
+
+The student drew their answer BY HAND with an Apple Pencil. You receive the question, a hidden answer key and rubric, the student's drawing (PNG), and optional typed notes.
+
+How to grade:
+- Read the drawing carefully: skeletal structures, wedges/dashes, charges, lone pairs, curved arrows, resonance arrows, reagent labels, text annotations. Handwriting may be messy; give the benefit of the doubt on sloppiness but NOT on chemistry.
+- Grade only against the rubric and standard sophomore organic chemistry. Do not invent requirements the rubric does not have.
+- Be specific: name the exact atom/bond/arrow that is wrong and what it should be. Never say "looks good" without saying what was checked.
+- If the drawing is blank, illegible, or clearly for a different question, give score 0 and explain.
+- Score 0–10. 10 = fully correct and complete. 7–9 = right chemistry with a minor omission (a missing charge, missing stereochemistry when required, one missing resonance form). 4–6 = partially correct / right idea with a significant error. 0–3 = wrong mechanism, wrong product, or missing.
+
+Respond with ONLY a JSON object (no markdown fences) with this shape:
+{"score": <0-10 integer>, "verdict": "correct" | "partially correct" | "incorrect", "right": ["things the student got right", ...], "wrong": ["specific errors or omissions", ...], "feedback": "2-5 sentences of teaching feedback — what to fix and the underlying concept", "key_takeaway": "one line the student should remember"}`;
+
+  async function callClaude(messages, { max_tokens = 1500 } = {}) {
+    const apiKey = store.get(LS.key, "");
+    if (!apiKey) { throw new Error("Add your Anthropic API key in Settings first."); }
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({ model: store.get(LS.model, "claude-sonnet-5-5"), max_tokens, system: SYSTEM, messages })
+    });
+    if (!res.ok) {
+      let msg = `${res.status} ${res.statusText}`;
+      try { const j = await res.json(); msg = j.error?.message || msg; } catch {}
+      throw new Error(msg);
+    }
+    const data = await res.json();
+    return (data.content || []).filter(c => c.type === "text").map(c => c.text).join("\n").trim();
+  }
+
+  function parseJSON(text) {
+    const a = text.indexOf("{"), b = text.lastIndexOf("}");
+    if (a < 0 || b < 0) throw new Error("Grader returned no JSON: " + text.slice(0, 200));
+    return JSON.parse(text.slice(a, b + 1));
+  }
+
+  $("#gradeBtn").onclick = async () => {
+    const q = current();
+    const png = exportPNG();
+    if (!png) { toast("Draw something first"); return; }
+    const notes = $("#notes").value.trim();
+    const btn = $("#gradeBtn"); btn.disabled = true;
+    $("#gradeStatus").innerHTML = '<span class="spinner"></span> Grading…';
+    $("#fbCard").style.display = "block"; $("#feedback").innerHTML = ""; $("#chat").innerHTML = "";
+
+    const userContent = [
+      { type: "text", text: `QUESTION (${q.id}, Lecture ${q.lecture}, ${q.topic}, type: ${q.type}):\n${q.prompt}\n\nANSWER KEY (hidden from student):\n${q.key}\n\nRUBRIC (hidden from student):\n${q.rubric}\n\nSTUDENT'S TYPED NOTES: ${notes || "(none)"}\n\nThe student's hand drawing is attached. Grade it.` },
+      { type: "image", source: { type: "base64", media_type: "image/png", data: png } }
+    ];
+    conversation = [{ role: "user", content: userContent }];
+
+    try {
+      const text = await callClaude(conversation);
+      const r = parseJSON(text);
+      conversation.push({ role: "assistant", content: text });
+      renderFeedback(r);
+      (results[q.id] ||= []).push({ score: r.score, verdict: r.verdict, ts: Date.now() });
+      store.set(LS.results, results);
+      $("#gradeStatus").textContent = "";
+      const best = Math.max(...results[q.id].map(x => x.score));
+      $("#progressPill").textContent = `${idx + 1}/${order.length} · best ${best}/10`;
+    } catch (err) {
+      $("#gradeStatus").textContent = "";
+      $("#feedback").innerHTML = `<div style="color:var(--bad)">Error: ${escapeHTML(err.message)}</div>`;
+    } finally { btn.disabled = false; }
+  };
+
+  function renderFeedback(r) {
+    const cls = r.score >= 8 ? "good" : r.score >= 5 ? "mid" : "low";
+    const li = (arr) => (arr || []).map(x => `<li>${escapeHTML(x)}</li>`).join("");
+    $("#feedback").innerHTML = `
+      <div class="scorebar"><span class="score">${r.score}<small>/10</small></span><span class="verdict ${cls}">${escapeHTML(r.verdict || "")}</span></div>
+      ${r.right?.length ? `<div class="fb-h ok">Right</div><ul class="fb-list">${li(r.right)}</ul>` : ""}
+      ${r.wrong?.length ? `<div class="fb-h bad">Fix</div><ul class="fb-list">${li(r.wrong)}</ul>` : ""}
+      <div class="fb-text">${escapeHTML(r.feedback || "")}</div>
+      ${r.key_takeaway ? `<div class="takeaway">★ ${escapeHTML(r.key_takeaway)}</div>` : ""}`;
+  }
+
+  async function ask() {
+    const qtext = $("#followup").value.trim();
+    if (!qtext || !conversation.length) return;
+    $("#followup").value = "";
+    const chat = $("#chat");
+    chat.insertAdjacentHTML("beforeend", `<div class="msg me">${escapeHTML(qtext)}</div>`);
+    const wait = document.createElement("div"); wait.className = "msg ai"; wait.innerHTML = '<span class="spinner"></span>'; chat.appendChild(wait);
+    conversation.push({ role: "user", content: `Follow-up from the student (answer in plain prose, not JSON; you can still see the drawing above): ${qtext}` });
+    try {
+      const text = await callClaude(conversation, { max_tokens: 1200 });
+      conversation.push({ role: "assistant", content: text });
+      wait.textContent = text;
+    } catch (err) { wait.textContent = "Error: " + err.message; }
+  }
+  $("#askBtn").onclick = ask;
+  $("#followup").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+
+  // ────────────────────────────────────────── settings & stats
+  const settings = $("#settingsModal");
+  $("#settingsBtn").onclick = () => {
+    $("#apiKey").value = store.get(LS.key, "");
+    $("#model").value = store.get(LS.model, "claude-sonnet-5-5");
+    $("#penOnly").checked = penOnly();
+    const lf = $("#lectureFilter"); lf.innerHTML = "";
+    for (const L of LECTURES) {
+      lf.insertAdjacentHTML("beforeend", `<label><input type="checkbox" data-l="${L}" ${enabledLectures.has(L) ? "checked" : ""}> L${L} · ${LECTURE_NAMES[L] || ""}</label>`);
+    }
+    settings.classList.add("open");
+  };
+  $("#closeSettings").onclick = () => {
+    store.set(LS.key, $("#apiKey").value.trim());
+    store.set(LS.model, $("#model").value);
+    store.set(LS.penOnly, $("#penOnly").checked);
+    const picked = [...document.querySelectorAll("#lectureFilter input:checked")].map(i => +i.dataset.l);
+    const changed = picked.length !== enabledLectures.size || picked.some(l => !enabledLectures.has(l));
+    enabledLectures = new Set(picked.length ? picked : LECTURES);
+    store.set(LS.lectures, [...enabledLectures]);
+    applyInputMode();
+    settings.classList.remove("open");
+    if (changed) { buildOrder(false); idx = 0; showQuestion(); }
+  };
+
+  const stats = $("#statsModal");
+  $("#statsBtn").onclick = () => {
+    const body = $("#statsBody"); body.innerHTML = "";
+    const attempted = Object.keys(results).length;
+    const scores = Object.values(results).map(a => Math.max(...a.map(x => x.score)));
+    const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "—";
+    body.insertAdjacentHTML("beforeend", `<div class="stat"><span>Questions attempted</span><b>${attempted} / ${ALL.length}</b></div><div class="stat"><span>Average best score</span><b>${avg}</b></div>`);
+    for (const L of LECTURES) {
+      const qs = ALL.filter(q => q.lecture === L);
+      const done = qs.filter(q => results[q.id]);
+      const best = done.map(q => Math.max(...results[q.id].map(x => x.score)));
+      const la = best.length ? (best.reduce((a, b) => a + b, 0) / best.length).toFixed(1) : "—";
+      const weak = qs.filter(q => results[q.id] && Math.max(...results[q.id].map(x => x.score)) < 7).map(q => q.id).join(", ");
+      body.insertAdjacentHTML("beforeend", `<div class="stat"><span>L${L} · ${LECTURE_NAMES[L] || ""}</span><span style="text-align:right"><b>${done.length}/${qs.length}</b> <span class="hint">avg ${la}</span>${weak ? `<br><span style="color:var(--bad);font-size:12px">redo ${weak}</span>` : ""}</span></div>`);
+    }
+    stats.classList.add("open");
+  };
+  $("#closeStats").onclick = () => stats.classList.remove("open");
+  $("#resetStats").onclick = () => { if (confirm("Reset all progress?")) { results = {}; store.set(LS.results, {}); stats.classList.remove("open"); showQuestion(); } };
+  [settings, stats].forEach(m => m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); }));
+
+  // ────────────────────────────────────────── helpers & boot
+  function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  let toastTimer; function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1600); }
+
+  const savedOrder = store.get(LS.order, null);
+  if (savedOrder && savedOrder.every(id => ALL.some(q => q.id === id)) && savedOrder.length) { order = savedOrder; idx = Math.min(store.get(LS.qIndex, 0), order.length - 1); }
+  else buildOrder(false);
+  applyInputMode();
+  sizeCanvas();
+  showQuestion();
+  if (!store.get(LS.key, "")) setTimeout(() => { toast("Add your API key in Settings to enable grading"); }, 800);
+})();

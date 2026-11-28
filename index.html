@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Orgo Draw">
+<meta name="theme-color" content="#f6f3ec">
+<title>Orgo Draw Grader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f3ec;          /* warm paper */
+    --panel: #fffdf8;
+    --paper: #ffffff;
+    --grid: #e4dfd3;
+    --ink: #1c1b18;
+    --muted: #7a776e;
+    --line: #e6e1d6;
+    --line-strong: #cfc9bb;
+    --accent: #a51c30;      /* crimson */
+    --accent-soft: #f7e3e6;
+    --ok: #2c7a4b; --ok-soft: #e3f1e7;
+    --warn: #a86a12; --warn-soft: #f9ecd6;
+    --bad: #b3261e; --bad-soft: #f9e1df;
+    --r: 10px;
+    --shadow: 0 1px 2px rgba(28,27,24,.06), 0 4px 16px rgba(28,27,24,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#15161a; --panel:#1d1f25; --paper:#fbfaf5; --grid:#e0dbcf; --ink:#ecebe6; --muted:#9a9890; --line:#2b2e36; --line-strong:#3a3e48; --accent-soft:#3a1d23; --ok-soft:#1d3326; --warn-soft:#3a2b14; --bad-soft:#3b1d1b; }
+  }
+  :root[data-theme="dark"] { --bg:#15161a; --panel:#1d1f25; --paper:#fbfaf5; --grid:#e0dbcf; --ink:#ecebe6; --muted:#9a9890; --line:#2b2e36; --line-strong:#3a3e48; --accent-soft:#3a1d23; --ok-soft:#1d3326; --warn-soft:#3a2b14; --bad-soft:#3b1d1b; }
+
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font: 15px/1.5 Inter, -apple-system, system-ui, sans-serif; overscroll-behavior:none; }
+  body { display:flex; flex-direction:column; height:100dvh; padding-top:env(safe-area-inset-top); }
+  button { font:inherit; color:inherit; }
+
+  /* ── header ── */
+  header { height:52px; display:flex; align-items:center; gap:14px; padding:0 18px; flex:0 0 auto; }
+  header .brand { font-weight:700; letter-spacing:-.01em; }
+  header .brand span { color:var(--muted); font-weight:500; }
+  header .counter { font-variant-numeric:tabular-nums; color:var(--muted); font-size:14px; }
+  header .spacer { flex:1; }
+  .link { background:none; border:none; padding:8px 10px; border-radius:8px; color:var(--muted); font-weight:500; cursor:pointer; }
+  .link:hover { color:var(--ink); background:var(--line); }
+
+  /* ── layout ── */
+  main { flex:1; display:grid; grid-template-columns:360px 1fr; gap:14px; padding:0 14px 14px; min-height:0; }
+  @media (max-width:860px) { main { grid-template-columns:1fr; grid-template-rows:auto 1fr; } }
+  aside { display:flex; flex-direction:column; gap:12px; min-height:0; overflow:auto; }
+  @media (max-width:860px) { aside { max-height:44dvh; } }
+
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:18px; }
+  .overline { font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; gap:8px; align-items:center; }
+  .overline .tag { background:var(--accent-soft); color:var(--accent); padding:2px 8px; border-radius:999px; letter-spacing:.02em; text-transform:none; font-size:12px; }
+  #qprompt { font: 500 19px/1.4 "Source Serif 4", Georgia, serif; margin:10px 0 14px; letter-spacing:-.005em; }
+  .nav { display:flex; align-items:center; gap:8px; }
+  .seg { display:inline-flex; border:1px solid var(--line-strong); border-radius:9px; overflow:hidden; }
+  .seg button { background:var(--panel); border:none; padding:7px 12px; cursor:pointer; font-weight:500; }
+  .seg button + button { border-left:1px solid var(--line-strong); }
+  .seg button:active { background:var(--line); }
+  .textbtn { background:none; border:none; padding:7px 6px; color:var(--muted); font-weight:500; cursor:pointer; text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:3px; }
+  .textbtn:hover { color:var(--ink); }
+  .collapsible { display:none; margin-top:12px; padding:10px 12px; border-radius:9px; font-size:14px; }
+  .collapsible.open { display:block; }
+  #hintBox { background:var(--warn-soft); color:var(--ink); }
+  #keyBox { background:var(--bg); border-left:3px solid var(--accent); }
+
+  textarea, input[type=text], input[type=password], select { font:inherit; width:100%; border:1px solid var(--line-strong); border-radius:9px; padding:9px 11px; background:var(--panel); color:var(--ink); }
+  textarea { min-height:60px; resize:vertical; }
+  textarea::placeholder, input::placeholder { color:var(--muted); }
+  .btn { appearance:none; border:1px solid var(--line-strong); background:var(--panel); border-radius:9px; padding:9px 14px; font-weight:600; cursor:pointer; min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; width:100%; min-height:46px; font-size:15px; }
+  .btn[disabled] { opacity:.5; pointer-events:none; }
+  .hint { color:var(--muted); font-size:13px; }
+
+  /* ── board ── */
+  #board { position:relative; min-height:0; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
+  #tools { display:flex; align-items:center; gap:4px; padding:8px 10px; border-bottom:1px solid var(--line); flex:0 0 auto; overflow-x:auto; }
+  #tools .group { display:flex; align-items:center; gap:4px; }
+  #tools .div { width:1px; height:22px; background:var(--line-strong); margin:0 8px; flex:0 0 auto; }
+  .tool { width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; border-radius:8px; border:none; background:transparent; cursor:pointer; color:var(--muted); }
+  .tool:hover { background:var(--line); color:var(--ink); }
+  .tool.active { background:var(--ink); color:var(--panel); }
+  .tool svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .swatch { width:22px; height:22px; border-radius:50%; margin:0 3px; cursor:pointer; outline:2px solid transparent; outline-offset:2px; }
+  .swatch.active { outline-color:var(--ink); }
+  #sizeRange { width:80px; margin:0 6px; accent-color:var(--ink); }
+  .tool.text { width:auto; padding:0 10px; font-size:13px; font-weight:500; }
+  #scroll { flex:1; min-height:0; overflow:auto; background:var(--paper); }
+  #scroll.pen-only { touch-action:pan-x pan-y; }
+  #scroll.any-input { touch-action:none; }
+  #paper { display:block; background-color:var(--paper); background-image:radial-gradient(circle, var(--grid) 1.1px, transparent 1.1px); background-size:26px 26px; touch-action:inherit; }
+
+  /* ── feedback ── */
+  .scorebar { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .score { font: 700 30px/1 Inter, system-ui, sans-serif; letter-spacing:-.02em; }
+  .score small { font-size:15px; color:var(--muted); font-weight:500; }
+  .verdict { padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .verdict.good { background:var(--ok-soft); color:var(--ok); } .verdict.mid { background:var(--warn-soft); color:var(--warn); } .verdict.low { background:var(--bad-soft); color:var(--bad); }
+  .fb-h { font-size:12px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; margin:12px 0 4px; }
+  .fb-h.ok { color:var(--ok); } .fb-h.bad { color:var(--bad); }
+  .fb-list { margin:0; padding-left:18px; font-size:14px; }
+  .fb-list li { margin:4px 0; }
+  .fb-text { margin-top:12px; font-size:14px; }
+  .takeaway { margin-top:12px; padding:10px 12px; border-radius:9px; background:var(--bg); font-size:14px; font-weight:500; }
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid var(--line-strong); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-2px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .chat { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  .msg { padding:9px 12px; border-radius:10px; font-size:14px; white-space:pre-wrap; }
+  .msg.me { background:var(--line); align-self:flex-end; max-width:90%; }
+  .msg.ai { background:var(--bg); }
+  .askrow { display:flex; gap:8px; margin-top:12px; }
+
+  /* ── modal ── */
+  .modal { position:fixed; inset:0; background:rgba(20,18,14,.4); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
+  .modal.open { display:flex; }
+  .modal .panel { background:var(--panel); border-radius:16px; padding:22px; max-width:520px; width:100%; max-height:90dvh; overflow:auto; display:flex; flex-direction:column; gap:16px; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  .modal h2 { margin:0; font-size:18px; }
+  label.f { display:block; font-size:12px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+  .check { display:flex; gap:10px; align-items:center; font-size:14px; }
+  .lectures { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:14px; }
+  .lectures label { display:flex; gap:8px; align-items:center; }
+  .stat { display:flex; justify-content:space-between; gap:12px; font-size:14px; padding:7px 0; border-bottom:1px solid var(--line); }
+  .stat:last-child { border-bottom:none; }
+  .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--panel); padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:60; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Chem 17 <span>· Exam 3 practice</span></div>
+  <div class="counter" id="progressPill">—</div>
+  <div class="spacer"></div>
+  <button class="link" id="statsBtn">Progress</button>
+  <button class="link" id="settingsBtn">Settings</button>
+</header>
+
+<main>
+  <aside>
+    <div class="card">
+      <div class="overline"><span id="qLecture">L—</span><span>·</span><span id="qTopic">—</span><span class="tag" id="qType">—</span></div>
+      <div id="qprompt">Loading…</div>
+      <div class="nav">
+        <div class="seg"><button id="prevBtn">‹ Prev</button><button id="nextBtn">Next ›</button></div>
+        <button class="textbtn" id="shuffleBtn">Shuffle</button>
+        <span style="flex:1"></span>
+        <button class="textbtn" id="hintBtn">Hint</button>
+        <button class="textbtn" id="revealBtn">Key</button>
+      </div>
+      <div class="collapsible" id="hintBox"></div>
+      <div class="collapsible" id="keyBox"></div>
+    </div>
+
+    <div class="card">
+      <textarea id="notes" placeholder="Optional notes — anything easier to type than draw (“meso”, “E1cB”, reagents)…"></textarea>
+      <button class="btn primary" id="gradeBtn" style="margin-top:10px">Grade my drawing</button>
+      <div id="gradeStatus" class="hint" style="margin-top:8px;text-align:center"></div>
+    </div>
+
+    <div class="card" id="fbCard" style="display:none">
+      <div id="feedback"></div>
+      <div class="chat" id="chat"></div>
+      <div class="askrow">
+        <input type="text" id="followup" placeholder="Ask the grader a follow-up…">
+        <button class="btn" id="askBtn">Ask</button>
+      </div>
+    </div>
+  </aside>
+
+  <section id="board">
+    <div id="tools">
+      <div class="group">
+        <button class="tool active" data-tool="pen" title="Pen"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M13 7l3 3"/></svg></button>
+        <button class="tool" data-tool="eraser" title="Eraser"><svg viewBox="0 0 24 24"><path d="M15 4l5 5-9 9H7l-3-3 11-11z"/><path d="M6 20h14"/></svg></button>
+      </div>
+      <div class="div"></div>
+      <div class="group">
+        <span class="swatch active" data-color="#1c1b18" style="background:#1c1b18"></span>
+        <span class="swatch" data-color="#a51c30" style="background:#a51c30"></span>
+        <span class="swatch" data-color="#2b6cb0" style="background:#2b6cb0"></span>
+        <span class="swatch" data-color="#2c7a4b" style="background:#2c7a4b"></span>
+        <input type="range" id="sizeRange" min="1" max="8" step="0.5" value="2.5" title="Pen size">
+      </div>
+      <div class="div"></div>
+      <div class="group">
+        <button class="tool" id="undoBtn" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button class="tool" id="redoBtn" title="Redo"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+        <button class="tool" id="clearBtn" title="Clear"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+      </div>
+      <div class="div"></div>
+      <button class="tool text" id="moreSpaceBtn">+ space</button>
+    </div>
+    <div id="scroll" class="pen-only"><canvas id="paper"></canvas></div>
+  </section>
+</main>
+
+<div class="modal" id="settingsModal">
+  <div class="panel">
+    <h2>Settings</h2>
+    <div>
+      <label class="f">Anthropic API key</label>
+      <input type="password" id="apiKey" placeholder="sk-ant-…" autocomplete="off">
+      <div class="hint" style="margin-top:6px">Stored only in this browser. Create one at console.anthropic.com → API Keys.</div>
+    </div>
+    <div>
+      <label class="f">Grader model</label>
+      <select id="model">
+        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 — recommended</option>
+        <option value="claude-opus-5-5">Claude Opus 5.5 — stricter, pricier</option>
+        <option value="claude-haiku-5-5">Claude Haiku 5.5 — cheapest</option>
+      </select>
+    </div>
+    <div>
+      <label class="f">Input</label>
+      <label class="check"><input type="checkbox" id="penOnly" checked> Apple Pencil only — fingers scroll the canvas</label>
+    </div>
+    <div>
+      <label class="f">Lectures</label>
+      <div class="lectures" id="lectureFilter"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn" id="closeSettings">Done</button></div>
+  </div>
+</div>
+
+<div class="modal" id="statsModal">
+  <div class="panel">
+    <h2>Progress</h2>
+    <div id="statsBody"></div>
+    <div style="display:flex;justify-content:space-between">
+      <button class="textbtn" id="resetStats">Reset progress</button>
+      <button class="btn" id="closeStats">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

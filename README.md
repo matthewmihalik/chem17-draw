@@ -1,0 +1,67 @@
+# Orgo Draw Grader — Chem 17 Exam 3
+
+A single-page web app for studying Chem 17 Exam 3 (Modules 8–10, Lectures 23–31) on an iPad with an Apple Pencil. You get a question, draw your structure / mechanism / synthesis on a dot-grid canvas, tap **Grade my drawing**, and Claude (vision) scores it 0–10 against a hidden rubric, tells you exactly what's right and wrong, and lets you ask follow-up questions about the feedback.
+
+**Coverage (56 questions):** alkene additions (HX, hydration, oxymercuration, hydroboration, rearrangements) · halogenation / halohydrins / epoxidation / epoxide opening / dihydroxylation · EAS mechanisms, Friedel–Crafts, directing effects, multistep aromatic synthesis · enols, enolates, kinetic vs thermodynamic, α-halogenation · enolate alkylation, acetoacetic & malonic ester syntheses, enamines · aldol addition/condensation, crossed, intramolecular, retrosynthesis · Michael, 1,2 vs 1,4, Robinson annulation · Claisen, Dieckmann, crossed Claisen.
+
+## Files
+
+```
+index.html     the app (layout + styles)
+app.js         canvas, grading, settings, progress
+questions.js   question bank — edit this to add questions
+README.md
+```
+
+No build step, no dependencies.
+
+## Deploy to GitHub Pages (5 minutes)
+
+1. Create a new repository on GitHub (e.g. `chem17-draw`). Public is fine — there is nothing secret in these files.
+2. Upload `index.html`, `app.js`, `questions.js` (and this README) to the repo root. On GitHub: **Add file → Upload files**.
+3. In the repo: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**.
+4. After a minute your site is at `https://<your-username>.github.io/chem17-draw/`.
+
+On the iPad, open that URL in Safari, tap **Share → Add to Home Screen**. It then launches full-screen like a native app.
+
+## Set up grading (one time, on the iPad)
+
+1. Get an Anthropic API key at <https://console.anthropic.com> → **API Keys** → Create key. You'll need a little credit on the account (a few dollars lasts a long time).
+2. In the app, tap **⚙︎ Settings**, paste the key, pick a model, tap **Done**.
+
+The key is stored only in that browser's `localStorage`. It is never written into the repo and never sent anywhere except `api.anthropic.com`. **Never paste the key into `app.js` or commit it** — a public repo with a key in it will get the key stolen within minutes.
+
+Rough cost per grade: Sonnet ≈ 1–2¢, Haiku well under 1¢, Opus a few cents. A 50-question study session on Sonnet is about a dollar.
+
+## Using it
+
+- **Apple Pencil draws, fingers scroll** (default). Turn off "Apple Pencil only" in Settings to draw with a finger or mouse.
+- Pressure changes line weight. Four ink colors (black for structures, red for arrows/charges, blue/green for annotations work well for the grader).
+- **Undo / Redo / Clear / + space** in the toolbar. The grader only sees the area you drew in (auto-cropped), so you don't need to worry about blank space.
+- **Hint** gives a nudge; **Reveal key** shows the answer. Use the **notes** box for anything easier to type than draw ("meso", "E1cB", reagent names).
+- After grading, type a follow-up in **Ask the grader** — it still sees your drawing, so "why is my arrow in step 2 wrong?" works.
+- **Progress** shows per-lecture averages and flags questions scoring under 7 to redo. **Shuffle** randomizes; Settings lets you restrict to specific lectures.
+
+## Adding or editing questions
+
+Open `questions.js`. Each entry looks like:
+
+```js
+{
+  id: "L29-07", lecture: 29, topic: "Aldol", type: "mechanism",   // type: product | mechanism | synthesis | concept
+  prompt: "What the student sees.",
+  hint:   "Shown when they tap Hint.",
+  key:    "Shown when they tap Reveal key.",
+  rubric: "Hidden. Tell the grader exactly what earns full / partial / no credit."
+}
+```
+
+The rubric is what makes grading accurate — be concrete about regiochemistry, stereochemistry, which intermediates must appear, and common wrong answers to penalize. Good sources for new questions: the Section 8–10 practice problems, PSets 8–10, and the Exam 3 practice exams once they're posted on Canvas.
+
+## Troubleshooting
+
+- **"Add your Anthropic API key in Settings first"** — the key field is empty on this device/browser (keys don't sync between Safari and the Home Screen app, or between devices).
+- **401 / authentication error** — key is wrong or revoked.
+- **400 "credit balance is too low"** — add credit in the Anthropic console.
+- **Grader says the drawing is blank** — the crop found no non-eraser strokes; draw something, then grade.
+- **Drawing lags** — close other tabs; the canvas redraws fully on undo, which is fine for normal drawings but slow if you scribble thousands of strokes.
