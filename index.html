@@ -85,6 +85,9 @@
   .collapsible.open { display:block; }
   #hintBox { background:var(--warn-soft); color:var(--ink); }
   #keyBox { background:var(--bg); border-left:3px solid var(--accent); }
+  .banner { display:none; margin-top:12px; padding:12px; border-radius:10px; background:var(--accent-soft); font-size:14px; flex-direction:column; gap:10px; }
+  .banner.open { display:flex; }
+  .genrow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--line); }
 
   textarea, input[type=text], input[type=password], select { font:inherit; width:100%; border:1px solid var(--line-strong); border-radius:9px; padding:9px 11px; background:var(--panel); color:var(--ink); }
   textarea { min-height:60px; resize:vertical; }
@@ -178,6 +181,10 @@
         <button class="textbtn" id="hintBtn">Hint</button>
         <button class="textbtn" id="revealBtn">Key</button>
       </div>
+      <div class="banner" id="doneBanner">
+        <div><b>Every question here is done.</b> Want a fresh set written for the lectures you have selected?</div>
+        <button class="btn genBtn">Generate 10 new questions</button>
+      </div>
       <div class="collapsible" id="hintBox"></div>
       <div class="collapsible" id="keyBox"></div>
     </div>
@@ -266,8 +273,12 @@
   <div class="panel">
     <h2>Progress</h2>
     <div id="statsBody"></div>
-    <div style="display:flex;justify-content:space-between">
-      <button class="textbtn" id="resetStats">Reset progress</button>
+    <div class="genrow">
+      <button class="btn genBtn">✦ Generate 10 fresh questions</button>
+      <span class="hint" id="genStatus"></span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span><button class="textbtn" id="resetStats">Reset progress</button><button class="textbtn" id="delGenBtn">Delete generated</button></span>
       <button class="btn" id="closeStats">Done</button>
     </div>
   </div>

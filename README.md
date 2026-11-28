@@ -33,7 +33,7 @@ On the iPad, open that URL in Safari, tap **Share → Add to Home Screen**. It t
 
 The key is stored only in that browser's `localStorage`. It is never written into the repo and never sent anywhere except `api.anthropic.com`. **Never paste the key into `app.js` or commit it** — a public repo with a key in it will get the key stolen within minutes.
 
-Rough cost per grade: Sonnet ≈ 1–2¢, Haiku well under 1¢, Opus a few cents. A 50-question study session on Sonnet is about a dollar.
+Grading uses prepaid API credit, not your claude.ai subscription. Rough cost per grade: Sonnet ≈ 1–2¢, Haiku well under 1¢, Opus a few cents. A 50-question study session on Sonnet is about a dollar.
 
 ## Using it
 
@@ -44,6 +44,7 @@ Rough cost per grade: Sonnet ≈ 1–2¢, Haiku well under 1¢, Opus a few cents
 - **Undo / Redo / Clear / + space** in the toolbar. The grader only sees the area you drew in (auto-cropped), so you don't need to worry about blank space.
 - **Hint** gives a nudge; **Reveal key** shows the answer. Use the **notes** box for anything easier to type than draw ("meso", "E1cB", reagent names).
 - After grading, type a follow-up in **Ask the grader** — it still sees your drawing, so "why is my arrow in step 2 wrong?" works.
+- **Generate fresh questions** (in Progress, and offered automatically once every question is attempted) asks Claude to write 10 new exam-style problems for your selected lectures — with drawn schemes and hidden rubrics — and saves them on your device. Structures that don't parse are dropped; *Delete generated* removes them all. Costs ~10–15¢ a batch.
 - **Progress** shows per-lecture averages and flags questions scoring under 7 to redo. **Shuffle** randomizes; Settings lets you restrict to specific lectures.
 
 ## Adding or editing questions

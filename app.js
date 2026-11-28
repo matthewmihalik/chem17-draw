@@ -13,8 +13,10 @@
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
 
-  const ALL = window.QUESTIONS || [];
-  const LECTURES = [...new Set(ALL.map(q => q.lecture))].sort((a, b) => a - b);
+  const BASE = window.QUESTIONS || [];
+  let custom = store.get("c17.custom", []);          // questions generated on this device
+  let ALL = BASE.concat(custom);
+  const LECTURES = [...new Set(BASE.map(q => q.lecture))].sort((a, b) => a - b);
   const LECTURE_NAMES = {
     23: "Alkene addition I", 24: "Alkene addition II / epoxides", 25: "EAS I",
     26: "EAS II (directing)", 27: "Enols, enolates, LDA", 28: "Alkylation",
@@ -107,6 +109,8 @@
     const r = results[q.id];
     const best = r && r.length ? Math.max(...r.map(x => x.score)) : null;
     $("#progressPill").textContent = `${idx + 1}/${order.length}${best != null ? ` · best ${best}/10` : ""}`;
+    const allDone = order.length && order.every(id => results[id] && results[id].length);
+    $("#doneBanner").classList.toggle("open", !!allDone);
   }
 
   $("#nextBtn").onclick = () => { idx = (idx + 1) % order.length; showQuestion(); };
@@ -367,6 +371,69 @@ Respond with ONLY a JSON object (no markdown fences) with this shape:
   $("#askBtn").onclick = ask;
   $("#followup").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
 
+  // ────────────────────────────────────────── fresh question generation
+  const GEN_SYSTEM = `You write practice problems for Harvard CHEM 17 (Principles of Organic Chemistry) Exam 3. Lectures in scope:
+L23 Addition to alkenes I (HX, Markovnikov, carbocation rearrangements, acid-catalyzed hydration, oxymercuration, hydroboration-oxidation)
+L24 Addition to alkenes II (halogenation via halonium ions, halohydrins, epoxidation with mCPBA, acid- and base-catalyzed epoxide opening, syn vs anti dihydroxylation, meso/racemic analysis)
+L25 Electrophilic aromatic substitution I (mechanism via sigma complex, nitration, halogenation, sulfonation, Friedel–Crafts alkylation and acylation, rearrangements, polyalkylation, Clemmensen/Wolff–Kishner)
+L26 EAS II (activating/deactivating groups, ortho/para vs meta directors explained with resonance structures, multistep aromatic synthesis and ordering, protecting aniline as acetanilide, blocking groups)
+L27 Enols and enolates (tautomerization mechanisms under acid and base, pKa, LDA, kinetic vs thermodynamic enolates, alpha-halogenation, racemization, H/D exchange)
+L28 Alkylation (enolate SN2 alkylation, O vs C alkylation, acetoacetic ester and malonic ester syntheses with decarboxylation mechanism, Stork enamine)
+L29 Aldol (addition vs condensation, E1cB dehydration, crossed/directed aldol, intramolecular aldol ring-size rules, retrosynthesis)
+L30 Michael / conjugate addition (1,2 vs 1,4, Gilman reagents, stabilized enolates as donors, Robinson annulation, resonance of enones)
+L31 Claisen (mechanism and why stoichiometric base, Dieckmann, crossed Claisen, failure when no second alpha-H, Claisen→alkylation→decarboxylation synthesis)
+
+Write questions in the style of the actual exam: a drawn reaction scheme (given as SMILES) with a ? for what the student must draw, and a short prompt. Mix types: "product" (draw major product with regio/stereo), "mechanism" (full curved-arrow mechanism with intermediates), "synthesis" (propose a route / give reagents), "concept" (explain with a drawing: resonance, directing effects, why a reaction fails, meso vs racemic). Use realistic, exam-level substrates; vary ring sizes, substituents, and stereochemistry. Avoid duplicating the existing questions listed by the user.
+
+Output ONLY a JSON array (no markdown fences). Each element:
+{"lecture": 23, "topic": "short topic", "type": "product|mechanism|synthesis|concept",
+ "prompt": "what the student sees, 1-3 sentences; refer to structures as 'the alkene shown' etc. since the scheme is drawn",
+ "hint": "one-line nudge", "key": "full correct answer, 2-5 sentences, names the product and key intermediates",
+ "rubric": "hidden grading guide: exactly what earns full / partial / zero credit; name the specific regio/stereo/arrow/intermediate checks and common wrong answers",
+ "scheme": {"left": ["SMILES", ...] or "?", "over": "reagents above arrow (or ? for synthesis)", "under": "conditions below arrow, optional", "right": "?" or [["SMILES","label"], ...], "extra": [["SMILES","label"], ...] optional reagent structures, "ask": "optional 3-6 word caption"}}
+SMILES rules: valid, parseable, aromatic rings as c1ccccc1, nitro as [N+](=O)[O-], use [C@H]/[C@@H] and / \\ only when stereo is part of the question. Keep molecules ≤ 14 heavy atoms.`;
+
+  async function generateQuestions(n = 10) {
+    const btns = document.querySelectorAll(".genBtn"); btns.forEach(b => b.disabled = true);
+    const status = $("#genStatus"); status.innerHTML = '<span class="spinner"></span> Writing fresh questions… (30–60 s)';
+    try {
+      const picked = [...enabledLectures].sort((a, b) => a - b);
+      const existing = ALL.map(q => `${q.id} L${q.lecture} ${q.type}: ${q.prompt.slice(0, 90)}`).join("\n");
+      const msg = [{ role: "user", content: `Write ${n} new questions spread across lectures ${picked.map(l => "L" + l).join(", ")} (at least 3 mechanism, 2 concept/reasoning, 2 synthesis, rest product). Existing questions to avoid duplicating:\n${existing}` }];
+      const apiKey = store.get(LS.key, ""); if (!apiKey) throw new Error("Add your Anthropic API key in Settings first.");
+      const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model: store.get(LS.model, "claude-sonnet-5-5"), max_tokens: 12000, system: GEN_SYSTEM, messages: msg }) });
+      if (!res.ok) { let m = res.status + ""; try { m = (await res.json()).error?.message || m; } catch {} throw new Error(m); }
+      const data = await res.json();
+      const text = (data.content || []).filter(c => c.type === "text").map(c => c.text).join("");
+      const a = text.indexOf("["), b = text.lastIndexOf("]");
+      let arr = JSON.parse(text.slice(a, b + 1));
+      const gen = (store.get("c17.gen", 0) || 0) + 1; store.set("c17.gen", gen);
+      const good = [];
+      arr.forEach((q, i) => {
+        if (!q || !q.prompt || !q.key || !q.rubric || !q.lecture) return;
+        q.id = `G${gen}-${String(i + 1).padStart(2, "0")}`; q.lecture = +q.lecture; q.topic = q.topic || LECTURE_NAMES[q.lecture] || "";
+        q.type = ["product", "mechanism", "synthesis", "concept"].includes(q.type) ? q.type : "product"; q.hint = q.hint || "";
+        if (q.scheme && !validScheme(q.scheme)) delete q.scheme;
+        good.push(q);
+      });
+      if (!good.length) throw new Error("The model returned no usable questions — try again.");
+      custom = custom.concat(good); store.set("c17.custom", custom); ALL = BASE.concat(custom);
+      buildOrder(false); idx = order.indexOf(good[0].id); if (idx < 0) idx = 0; showQuestion();
+      status.textContent = ""; stats.classList.remove("open"); toast(`${good.length} fresh questions added`);
+    } catch (err) { status.textContent = "Error: " + err.message; }
+    finally { btns.forEach(b => b.disabled = false); }
+  }
+  function smilesOK(s) { if (!drawer || typeof s !== "string" || !s.trim()) return false; const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); let ok = true; try { drawer.draw(s, svg, "light", () => {}, () => { ok = false; }); } catch { ok = false; } return ok && svg.querySelector("line,path,text") != null; }
+  function validScheme(s) {
+    const side = (x) => x === "?" || typeof x === "string" || (Array.isArray(x) && x.length && x.every(m => Array.isArray(m) ? smilesOK(m[0]) : smilesOK(m)));
+    if (!side(s.left) || !side(s.right)) return false;
+    if (s.extra) { s.extra = s.extra.filter(e => Array.isArray(e) && smilesOK(e[0])); if (!s.extra.length) delete s.extra; }
+    return true;
+  }
+  document.querySelectorAll(".genBtn").forEach(b => b.onclick = () => generateQuestions(10));
+  $("#delGenBtn").onclick = () => { if (!custom.length || !confirm(`Delete all ${custom.length} generated questions?`)) return; custom = []; store.set("c17.custom", []); ALL = BASE.slice(); buildOrder(false); idx = 0; showQuestion(); stats.classList.remove("open"); };
+
   // ────────────────────────────────────────── settings & stats
   const settings = $("#settingsModal");
   $("#settingsBtn").onclick = () => {
@@ -398,7 +465,7 @@ Respond with ONLY a JSON object (no markdown fences) with this shape:
     const attempted = Object.keys(results).length;
     const scores = Object.values(results).map(a => Math.max(...a.map(x => x.score)));
     const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "—";
-    body.insertAdjacentHTML("beforeend", `<div class="stat"><span>Questions attempted</span><b>${attempted} / ${ALL.length}</b></div><div class="stat"><span>Average best score</span><b>${avg}</b></div>`);
+    body.insertAdjacentHTML("beforeend", `<div class="stat"><span>Questions attempted</span><b>${attempted} / ${ALL.length}</b></div>${custom.length ? `<div class="stat"><span>Generated on this device</span><b>${custom.length}</b></div>` : ""}<div class="stat"><span>Average best score</span><b>${avg}</b></div>`);
     for (const L of LECTURES) {
       const qs = ALL.filter(q => q.lecture === L);
       const done = qs.filter(q => results[q.id]);
