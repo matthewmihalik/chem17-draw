@@ -28,6 +28,8 @@ On the iPad, open that URL in Safari, tap **Share → Add to Home Screen**. It t
 
 ## Set up grading (one time, on the iPad)
 
+**No API key needed if you open the claude.ai-hosted copy** — there, grading runs on the viewer's own claude.ai account (it asks once for permission and counts as ordinary chat usage). The GitHub Pages copy can't do that, so it needs a key:
+
 1. Get an Anthropic API key at <https://console.anthropic.com> → **API Keys** → Create key. You'll need a little credit on the account (a few dollars lasts a long time).
 2. In the app, tap **⚙︎ Settings**, paste the key, pick a model, tap **Done**.
 

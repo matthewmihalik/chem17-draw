@@ -244,7 +244,8 @@
 <div class="modal" id="settingsModal">
   <div class="panel">
     <h2>Settings</h2>
-    <div>
+    <div class="hint" id="backendNote" style="display:none;padding:10px 12px;border-radius:9px;background:var(--ok-soft);color:var(--ok);font-weight:600"></div>
+    <div id="apiKeyBlock">
       <label class="f">Anthropic API key</label>
       <input type="password" id="apiKey" placeholder="sk-ant-…" autocomplete="off">
       <div class="hint" style="margin-top:6px">Stored only in this browser. Create one at console.anthropic.com → API Keys.</div>

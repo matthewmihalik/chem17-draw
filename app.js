@@ -27,7 +27,8 @@
   let order = [];           // array of question ids in current order
   let idx = 0;
   let results = store.get(LS.results, {});   // id -> [{score, verdict, ts}]
-  let conversation = [];    // messages for follow-up chat (current attempt)
+  let conversation = [];    // text turns for follow-up chat (current attempt)
+  let attemptImages = [];   // base64 PNGs of the current attempt (re-sent with follow-ups)
 
   // ────────────────────────────────────────── question navigation
   function buildOrder(shuffle = false) {
@@ -279,18 +280,48 @@ How to grade:
 Respond with ONLY a JSON object (no markdown fences) with this shape:
 {"score": <0-10 integer>, "verdict": "correct" | "partially correct" | "incorrect", "right": ["things the student got right", ...], "wrong": ["specific errors or omissions", ...], "feedback": "2-5 sentences of teaching feedback — what to fix and the underlying concept", "key_takeaway": "one line the student should remember"}`;
 
-  async function callClaude(messages, { max_tokens = 1500 } = {}) {
+  // ── backend: claude.ai account (sample capability) when opened on claude.ai, else the API key
+  let sampleFn = null, sampleImages = false;
+  const haveSample = () => !!sampleFn;
+  (async () => {
+    if (!(window.claude && typeof window.claude.use === "function")) return;
+    try { sampleFn = await window.claude.use("sample"); } catch { sampleFn = null; }
+    if (!sampleFn) return;
+    try { const lim = await sampleFn.limits(); sampleImages = !!(lim && lim.images); } catch { sampleImages = false; }
+    if (!sampleImages) { sampleFn = null; return; }   // grading needs the drawing; fall back to the key
+    $("#backendNote").textContent = "Grading runs on your claude.ai account here — no API key needed.";
+    $("#backendNote").style.display = "block";
+    $("#apiKeyBlock").style.opacity = ".55";
+  })();
+  const tierFor = () => ({ "claude-haiku-5-5": "quick", "claude-opus-5-5": "complex" }[store.get(LS.model, "claude-sonnet-5-5")] || "default");
+  const sampleErr = (e) => {
+    const c = e && e.code;
+    if (c === "not_granted") return "You didn't allow this page to use Claude. Reload the page to be asked again.";
+    if (c === "rate_limited") return e.reason === "usage_limit" ? "You've hit your claude.ai usage limit — try again later." : "Too many requests at once — wait a moment and try again.";
+    if (c === "refused") return "Claude declined this request.";
+    if (c === "session_expired") return "Your claude.ai session expired — sign in again.";
+    return (e && (e.message || e.code)) || String(e);
+  };
+  const b64ToBlob = (b64) => { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: "image/png" }); };
+
+  // messages: [{role, content: string}], images: base64 PNGs attached to the first user turn
+  async function callClaude(messages, { max_tokens = 1500, images = [], system = SYSTEM, json = false } = {}) {
+    if (haveSample()) {
+      const turns = [{ role: "user", content: system }, ...messages];
+      try {
+        const r = await sampleFn(turns, { images: images.map(b64ToBlob), modelTier: tierFor(), cache: false });
+        return r.text;
+      } catch (e) { throw new Error(sampleErr(e)); }
+    }
     const apiKey = store.get(LS.key, "");
-    if (!apiKey) { throw new Error("Add your Anthropic API key in Settings first."); }
+    if (!apiKey) { throw new Error("Add your Anthropic API key in Settings first (or open this page on claude.ai to use your account)."); }
+    const apiMsgs = messages.map((m, i) => (i === 0 && images.length)
+      ? { role: m.role, content: [{ type: "text", text: m.content }, ...images.map(d => ({ type: "image", source: { type: "base64", media_type: "image/png", data: d } }))] }
+      : m);
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
-      headers: {
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-        "anthropic-dangerous-direct-browser-access": "true"
-      },
-      body: JSON.stringify({ model: store.get(LS.model, "claude-sonnet-5-5"), max_tokens, system: SYSTEM, messages })
+      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: store.get(LS.model, "claude-sonnet-5-5"), max_tokens, system, messages: apiMsgs })
     });
     if (!res.ok) {
       let msg = `${res.status} ${res.statusText}`;
@@ -320,15 +351,12 @@ Respond with ONLY a JSON object (no markdown fences) with this shape:
     const parts = [];
     if (png) parts.push("a hand drawing (Apple Pencil) — image 1");
     if (snap) parts.push(`a structure built in a ChemDraw-style editor — image ${png ? 2 : 1}` + (snap.smiles ? ` (SMILES as exported by the editor: ${snap.smiles})` : ""));
-    const userContent = [
-      { type: "text", text: `QUESTION (${q.id}, Lecture ${q.lecture}, ${q.topic}, type: ${q.type}):\n${q.prompt}\n\nANSWER KEY (hidden from student):\n${q.key}\n\nRUBRIC (hidden from student):\n${q.rubric}\n\nSTUDENT'S TYPED NOTES: ${notes || "(none)"}\n\nThe student submitted: ${parts.join("; ")}. The hand drawing may contain a stamped (computer-drawn) structure with hand-drawn arrows/charges on top — treat both as the student's answer. Grade it.` }
-    ];
-    if (png) userContent.push({ type: "image", source: { type: "base64", media_type: "image/png", data: png } });
-    if (snap) userContent.push({ type: "image", source: { type: "base64", media_type: "image/png", data: kBuildPNG(snap) } });
-    conversation = [{ role: "user", content: userContent }];
+    const userText = `QUESTION (${q.id}, Lecture ${q.lecture}, ${q.topic}, type: ${q.type}):\n${q.prompt}\n\nANSWER KEY (hidden from student):\n${q.key}\n\nRUBRIC (hidden from student):\n${q.rubric}\n\nSTUDENT'S TYPED NOTES: ${notes || "(none)"}\n\nThe student submitted: ${parts.join("; ")}. The hand drawing may contain a stamped (computer-drawn) structure with hand-drawn arrows/charges on top — treat both as the student's answer. Grade it.`;
+    attemptImages = []; if (png) attemptImages.push(png); if (snap) attemptImages.push(kBuildPNG(snap));
+    conversation = [{ role: "user", content: userText }];
 
     try {
-      const text = await callClaude(conversation);
+      const text = await callClaude(conversation, { images: attemptImages });
       const r = parseJSON(text);
       conversation.push({ role: "assistant", content: text });
       renderFeedback(r);
@@ -363,7 +391,7 @@ Respond with ONLY a JSON object (no markdown fences) with this shape:
     const wait = document.createElement("div"); wait.className = "msg ai"; wait.innerHTML = '<span class="spinner"></span>'; chat.appendChild(wait);
     conversation.push({ role: "user", content: `Follow-up from the student (answer in plain prose, not JSON; you can still see the drawing above): ${qtext}` });
     try {
-      const text = await callClaude(conversation, { max_tokens: 1200 });
+      const text = await callClaude(conversation, { max_tokens: 1200, images: attemptImages });
       conversation.push({ role: "assistant", content: text });
       wait.textContent = text;
     } catch (err) { wait.textContent = "Error: " + err.message; }
@@ -400,12 +428,7 @@ SMILES rules: valid, parseable, aromatic rings as c1ccccc1, nitro as [N+](=O)[O-
       const picked = [...enabledLectures].sort((a, b) => a - b);
       const existing = ALL.map(q => `${q.id} L${q.lecture} ${q.type}: ${q.prompt.slice(0, 90)}`).join("\n");
       const msg = [{ role: "user", content: `Write ${n} new questions spread across lectures ${picked.map(l => "L" + l).join(", ")} (at least 3 mechanism, 2 concept/reasoning, 2 synthesis, rest product). Existing questions to avoid duplicating:\n${existing}` }];
-      const apiKey = store.get(LS.key, ""); if (!apiKey) throw new Error("Add your Anthropic API key in Settings first.");
-      const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json", "anthropic-dangerous-direct-browser-access": "true" },
-        body: JSON.stringify({ model: store.get(LS.model, "claude-sonnet-5-5"), max_tokens: 12000, system: GEN_SYSTEM, messages: msg }) });
-      if (!res.ok) { let m = res.status + ""; try { m = (await res.json()).error?.message || m; } catch {} throw new Error(m); }
-      const data = await res.json();
-      const text = (data.content || []).filter(c => c.type === "text").map(c => c.text).join("");
+      const text = await callClaude(msg, { max_tokens: 12000, system: GEN_SYSTEM });
       const a = text.indexOf("["), b = text.lastIndexOf("]");
       let arr = JSON.parse(text.slice(a, b + 1));
       const gen = (store.get("c17.gen", 0) || 0) + 1; store.set("c17.gen", gen);
