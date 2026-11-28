@@ -73,7 +73,7 @@
   const DPR = Math.min(window.devicePixelRatio || 1, 3);
 
   function sizeCanvas() {
-    cssW = board.clientWidth;
+    cssW = board.clientWidth - 1;
     cssH = Math.max(board.clientHeight, 700) + extra;
     canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
     canvas.width = Math.round(cssW * DPR); canvas.height = Math.round(cssH * DPR);

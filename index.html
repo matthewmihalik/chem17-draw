@@ -90,7 +90,7 @@
   .swatch.active { outline-color:var(--ink); }
   #sizeRange { width:80px; margin:0 6px; accent-color:var(--ink); }
   .tool.text { width:auto; padding:0 10px; font-size:13px; font-weight:500; }
-  #scroll { flex:1; min-height:0; overflow:auto; background:var(--paper); }
+  #scroll { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; background:var(--paper); }
   #scroll.pen-only { touch-action:pan-x pan-y; }
   #scroll.any-input { touch-action:none; }
   #paper { display:block; background-color:var(--paper); background-image:radial-gradient(circle, var(--grid) 1.1px, transparent 1.1px); background-size:26px 26px; touch-action:inherit; }
