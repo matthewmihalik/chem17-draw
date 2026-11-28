@@ -87,6 +87,8 @@
   #keyBox { background:var(--bg); border-left:3px solid var(--accent); }
   .banner { display:none; margin-top:12px; padding:12px; border-radius:10px; background:var(--accent-soft); font-size:14px; flex-direction:column; gap:10px; }
   .banner.open { display:flex; }
+  .mols { display:none; flex-wrap:wrap; gap:6px 14px; align-items:flex-end; margin:4px 0 10px; padding:10px; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
+  .mols .lbl { max-width:140px; }
   .answer { display:none; margin-top:12px; padding:12px; border-radius:10px; background:var(--bg); font-size:14px; }
   .answer.open { display:block; }
   .selfrow { display:flex; gap:8px; }
@@ -191,7 +193,7 @@
         <button class="btn genBtn">Generate 10 new questions</button>
       </div>
       <div class="collapsible" id="hintBox"></div>
-      <div class="collapsible" id="keyBox"></div>
+      <div class="collapsible" id="keyBox"><div class="mols" id="keyMols"></div><span id="keyText"></span></div>
     </div>
 
     <div class="card">
@@ -199,6 +201,7 @@
       <button class="btn primary" id="showBtn" style="margin-top:10px">Grade — show the answer</button>
       <div id="answerPanel" class="answer">
         <div class="overline" style="margin-bottom:6px">Answer</div>
+        <div class="mols" id="answerMols"></div>
         <div id="answerText"></div>
         <div class="overline" style="margin:12px 0 6px">How did you do?</div>
         <div class="selfrow">

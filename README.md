@@ -61,6 +61,7 @@ Open `questions.js`. Each entry looks like:
   hint:   "Shown when they tap Hint.",
   key:    "Shown when they tap Reveal key.",
   rubric: "Hidden. Tell the grader exactly what earns full / partial / no credit.",
+  answer: [["CC(C)(Br)CC", "2-bromo-2-methylbutane"]],   // structures drawn in the answer panel (products, intermediates)
   scheme: {                                   // drawn above the prompt, exam-style
     left:  ["CC(C)=O", "O=Cc1ccccc1"],        // reactant SMILES (or "?" for retrosynthesis)
     over:  "NaOH", under: "H2O, heat",        // text above / below the arrow ("?" = give reagents)

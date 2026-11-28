@@ -76,6 +76,10 @@
     });
     return out;
   }
+  function renderAnswerMols(box, list) {
+    box.innerHTML = ""; box.style.display = (list && list.length) ? "flex" : "none";
+    (list || []).forEach(([sm, lb]) => box.appendChild(molEl(sm, lb)));
+  }
   function renderScheme(s) {
     const box = $("#scheme"); box.innerHTML = "";
     if (!s) { box.classList.remove("on"); return; }
@@ -99,8 +103,9 @@
     $("#qType").textContent = q.type;
     $("#qprompt").textContent = q.prompt;
     $("#hintBox").textContent = q.hint; $("#hintBox").classList.remove("open");
-    $("#keyBox").textContent = q.key; $("#keyBox").classList.remove("open");
+    $("#keyText").textContent = q.key; $("#keyBox").classList.remove("open");
     $("#answerText").textContent = q.key; $("#answerPanel").classList.remove("open"); $("#showBtn").style.display = "";
+    renderAnswerMols($("#answerMols"), q.answer); renderAnswerMols($("#keyMols"), q.answer);
     document.querySelectorAll(".self").forEach(b => b.classList.remove("picked"));
     $("#notes").value = "";
     $("#fbCard").style.display = "none"; $("#feedback").innerHTML = ""; $("#chat").innerHTML = "";
@@ -435,6 +440,7 @@ Output ONLY a JSON array (no markdown fences). Each element:
  "prompt": "what the student sees, 1-3 sentences; refer to structures as 'the alkene shown' etc. since the scheme is drawn",
  "hint": "one-line nudge", "key": "full correct answer, 2-5 sentences, names the product and key intermediates",
  "rubric": "hidden grading guide: exactly what earns full / partial / zero credit; name the specific regio/stereo/arrow/intermediate checks and common wrong answers",
+ "answer": [["SMILES","label"], ...] — the product(s) and key intermediates to DRAW in the answer (2-4 entries),
  "scheme": {"left": ["SMILES", ...] or "?", "over": "reagents above arrow (or ? for synthesis)", "under": "conditions below arrow, optional", "right": "?" or [["SMILES","label"], ...], "extra": [["SMILES","label"], ...] optional reagent structures, "ask": "optional 3-6 word caption"}}
 SMILES rules: valid, parseable, aromatic rings as c1ccccc1, nitro as [N+](=O)[O-], use [C@H]/[C@@H] and / \\ only when stereo is part of the question. Keep molecules ≤ 14 heavy atoms.`;
 
@@ -455,6 +461,7 @@ SMILES rules: valid, parseable, aromatic rings as c1ccccc1, nitro as [N+](=O)[O-
         q.id = `G${gen}-${String(i + 1).padStart(2, "0")}`; q.lecture = +q.lecture; q.topic = q.topic || LECTURE_NAMES[q.lecture] || "";
         q.type = ["product", "mechanism", "synthesis", "concept"].includes(q.type) ? q.type : "product"; q.hint = q.hint || "";
         if (q.scheme && !validScheme(q.scheme)) delete q.scheme;
+        if (Array.isArray(q.answer)) { q.answer = q.answer.filter(e => Array.isArray(e) && smilesOK(e[0])); if (!q.answer.length) delete q.answer; } else delete q.answer;
         good.push(q);
       });
       if (!good.length) throw new Error("The model returned no usable questions — try again.");
