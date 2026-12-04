@@ -430,7 +430,7 @@ L26 EAS II (activating/deactivating groups, ortho/para vs meta directors explain
 L27 Enols and enolates (tautomerization mechanisms under acid and base, pKa, LDA, kinetic vs thermodynamic enolates, alpha-halogenation, racemization, H/D exchange)
 L28 Alkylation (enolate SN2 alkylation, O vs C alkylation, acetoacetic ester and malonic ester syntheses with decarboxylation mechanism, Stork enamine)
 L29 Aldol (addition vs condensation, E1cB dehydration, crossed/directed aldol, intramolecular aldol ring-size rules, retrosynthesis)
-L30 Michael / conjugate addition (1,2 vs 1,4, Gilman reagents, stabilized enolates as donors, Robinson annulation, resonance of enones)
+L30 Michael / conjugate addition (1,2 vs 1,4, stabilized enolates as donors, Robinson annulation, resonance of enones)
 L31 Claisen (mechanism and why stoichiometric base, Dieckmann, crossed Claisen, failure when no second alpha-H, Claisen→alkylation→decarboxylation synthesis)
 
 Write questions in the style of the actual exam: a drawn reaction scheme (given as SMILES) with a ? for what the student must draw, and a short prompt. Mix types: "product" (draw major product with regio/stereo), "mechanism" (full curved-arrow mechanism with intermediates), "synthesis" (propose a route / give reagents), "concept" (explain with a drawing: resonance, directing effects, why a reaction fails, meso vs racemic). Use realistic, exam-level substrates; vary ring sizes, substituents, and stereochemistry. Avoid duplicating the existing questions listed by the user.

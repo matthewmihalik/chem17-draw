@@ -434,12 +434,12 @@ window.QUESTIONS = [
   },
   {
     id: "L30-02", lecture: 30, topic: "1,2 vs 1,4 addition", type: "product",
-    answer: [["CC1(O)C=CCCC1", "(a) 1,2-addition"], ["CC1CCCC(=O)C1", "(b) 1,4-addition"]],
-    scheme: {"left": ["O=C1C=CCCC1"], "over": "(a) CH3Li; then H3O+", "under": "(b) (CH3)2CuLi; then H3O+", "right": "?"},
-    prompt: "Draw the major product when cyclohex-2-en-1-one is treated with (a) CH3Li then H3O+, and (b) (CH3)2CuLi (Gilman reagent) then H3O+.",
-    hint: "Hard nucleophiles add to the carbonyl (1,2); soft cuprates add conjugate (1,4).",
-    key: "(a) CH3Li: 1,2-addition → 1-methylcyclohex-2-en-1-ol (tertiary allylic alcohol, alkene retained). (b) Me2CuLi: 1,4-conjugate addition → 3-methylcyclohexanone (methyl at the β-carbon, ketone retained).",
-    rubric: "Full credit: (a) 1-methylcyclohex-2-en-1-ol with OH and CH3 on the same carbon and the C=C intact; (b) 3-methylcyclohexanone, ketone intact, no C=C. Half credit if the two are swapped. Deduct for adding methyl to the α-carbon or for products missing a carbon."
+    answer: [["CC1(O)C=CCCC1","(a) 1,2-addition"],["CCOC(=O)C(C(=O)OCC)C1CCCC(=O)C1","(b) 1,4-addition"]],
+    scheme: {"left": ["O=C1C=CCCC1"], "over": "(a) CH3MgBr, ether; then H3O+", "under": "(b) CH2(CO2Et)2, cat. NaOEt, EtOH", "right": "?"},
+    prompt: "Draw the major product when cyclohex-2-en-1-one is treated with (a) CH3MgBr then H3O+, and (b) diethyl malonate with catalytic NaOEt in EtOH.",
+    hint: "Strongly basic, charge-localized nucleophiles add to the carbonyl (1,2); stabilized enolates add conjugate (1,4).",
+    key: "(a) CH3MgBr: 1,2-addition → 1-methylcyclohex-2-en-1-ol (tertiary allylic alcohol, alkene retained). (b) Malonate enolate: 1,4-conjugate (Michael) addition → diethyl 2-(3-oxocyclohexyl)malonate (ketone retained, malonate at the β-carbon).",
+    rubric: "Full credit: (a) 1-methylcyclohex-2-en-1-ol with OH and CH3 on the same carbon and the C=C intact; (b) cyclohexanone with CH(CO2Et)2 on C3 (β to the ketone), ketone intact, no C=C. Half credit if the two are swapped. Deduct for adding to the α-carbon or for products missing atoms."
   },
   {
     id: "L30-03", lecture: 30, topic: "Michael addition", type: "product",
